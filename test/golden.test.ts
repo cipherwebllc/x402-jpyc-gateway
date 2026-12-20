@@ -122,13 +122,15 @@ function legend(text: string): string {
 // ---------------------------------------------------------------------------------------------
 
 type Route =
-  | 'discovery' | 'requirements' | 'facilitatorVerify' | 'facilitatorSettle' | 'relayVerify' | 'relaySettle';
+  | 'discovery' | 'requirements' | 'facilitatorVerify' | 'facilitatorSettle' | 'facilitatorStatus' | 'relayVerify'
+  | 'relaySettle';
 
 const ROUTE_BY_URL: Record<string, Route> = {
   [`${fx.OPENPAY}/api/discovery/${fx.resourceId}`]: 'discovery',
   [`${fx.OPENPAY}/api/x402/relay/requirements?resourceId=${fx.resourceId}`]: 'requirements',
   [`${fx.OPENPAY}/api/facilitator/verify`]: 'facilitatorVerify',
   [`${fx.OPENPAY}/api/facilitator/settle`]: 'facilitatorSettle',
+  [`${fx.OPENPAY}/api/facilitator/status`]: 'facilitatorStatus',
   [`${fx.OPENPAY}/api/x402/relay/verify`]: 'relayVerify',
   [`${fx.OPENPAY}/api/x402/relay/settle`]: 'relaySettle',
 };
@@ -177,6 +179,7 @@ function defaultReplies(config: Config): Replies {
     requirements: json(config === 'arc' ? fx.usdcFaceWithArc() : fx.usdcFace),
     facilitatorVerify: json({ isValid: true }),
     facilitatorSettle: json({ success: true, transaction: '0xjpycsettled', network: 'eip155:137' }),
+    facilitatorStatus: json({ ok: true, state: 'indeterminate' }),
     relayVerify: json({ isValid: true }),
     relaySettle: json({ success: true, transaction: '0xusdcsettled', network: 'base' }),
   };
@@ -1393,3 +1396,45 @@ cases('14. reading verify / settle answers', Object.fromEntries(READ_RAILS.flatM
   [`${rail}: settle 200 reverted`, { config, headers, replies: { [settle]: json({ success: false, errorReason: 'reverted' }) } }],
   [`${rail}: settle 201`, { config, headers, replies: { [settle]: json({ success: true }, 201) } }],
 ])));
+
+// ---------------------------------------------------------------------------------------------
+// 15. JPYC settle pending / unknown, then a status check with the reservation token (delivered only on matched)
+// ---------------------------------------------------------------------------------------------
+
+const TOKEN = `x402r1_${'cd'.repeat(32)}`;
+const SENT_TX = `0x${'11'.repeat(32)}`;
+const SETTLED_TX = `0x${'22'.repeat(32)}`;
+const WITH_TOKEN = { facilitatorVerify: json({ isValid: true, reservationToken: TOKEN }) };
+const MATCHED = { ok: true, state: 'settled', txHash: SETTLED_TX, reservation: 'matched' };
+
+// The first check waits 2 s of real time (only Date is faked here); test/status.test.ts covers the timing and the
+// answers that are not matched (each of those waits through all three checks).
+cases('15. JPYC status check after settle', {
+  '202 with a transaction, settled at the first check': {
+    config: 'off', headers: xPayment(fx.paymentHeader), replies: {
+      ...WITH_TOKEN,
+      facilitatorSettle: json({ ...PENDING, transaction: SENT_TX, network: 'eip155:137', payer: fx.buyer }, 202),
+      facilitatorStatus: json(MATCHED),
+    },
+  },
+  'settle 500, settled at the first check': {
+    config: 'off', headers: xPayment(fx.paymentHeader), replies: {
+      ...WITH_TOKEN,
+      facilitatorSettle: json(null, 500),
+      facilitatorStatus: json(MATCHED),
+    },
+  },
+  '202 without a transaction, settled at the first check': {
+    config: 'off', headers: xPayment(fx.paymentHeader), replies: {
+      ...WITH_TOKEN,
+      facilitatorSettle: json({ ...PENDING, transaction: null }, 202),
+      facilitatorStatus: json(MATCHED),
+    },
+  },
+  'no reservation token: no check': {
+    config: 'off', headers: xPayment(fx.paymentHeader), replies: {
+      facilitatorSettle: json({ ...PENDING, transaction: SENT_TX }, 202),
+      facilitatorStatus: json(MATCHED),
+    },
+  },
+});

@@ -1201,8 +1201,7 @@ rail の不一致でも返ること、README の 503 / 500 `settlement_unknown` 
 
 - 同じ支払いを同時に何度も送ると、上流がその回数だけ動く (settle は 1 回)。→ C2 (§21)
 - `maxDuration` の明示と、支払いの有効期限に対する上流の所要時間の確認。→ C2 (§21)
-- settle が 202 のときに、OpenPay に状態を問い合わせて確定を待つこと。→ C2b (§21 の「やっていないこと」)。
-  → 見送った (§22)。
+- settle が 202 のときに、OpenPay に状態を問い合わせて確定を待つこと。→ C2b (§22。OpenPay の予約の照合が入ってから入れた)。
 - 決済条件のキャッシュのまとめ読みと、失敗の直後に読み直さない仕組み。→ C3
 
 ## 21. フェーズ C2: 支払いの予約・上流の時間切れ・settle の本文の大きさ (2026-11-16)
@@ -1244,8 +1243,8 @@ rail の不一致でも返ること、README の 503 / 500 `settlement_unknown` 
 6. settle (JPYC は token を付ける)。応答の読み分けは §20 のまま。
 
 `app/api/consult/route.ts` に `export const maxDuration = 300`。いちばん長い購入は、出品と USDC の条件の取得
-5 + 5 秒、verify 35 秒 (+ relay の 409 のあとの取り直し 5 秒)、上流 125 秒、settle 60 秒 (+ 5 秒) のおよそ 240 秒。
-Arc は verify のあと 15 分以内に settle を始めないと relay が断る (relay の pending の印が 15 分) が、その前に終わる。
+5 + 5 秒、verify 35 秒 (+ relay の 409 のあとの取り直し 5 秒)、上流 125 秒、settle 60 秒 (+ 5 秒) のおよそ 240 秒
+(§22 で JPYC は決済の状態の問い合わせが足され、およそ 280 秒)。Arc は verify のあと 15 分以内に settle を始めないと relay が断る (relay の pending の印が 15 分) が、その前に終わる。
 この関係はテスト (test/reservation.test.ts) で定数から確かめている。
 
 ### 予約 (lib/claims.ts)
@@ -1302,7 +1301,8 @@ verify の 200 の本文の `reservationToken` が `^[A-Za-z0-9_-]{1,71}$` に�
 形が合わなければ `verify returned malformed reservation token (jpyc)` を記録し、token なしで settle する
 (必須にはしない。計画の R8)。
 
-**いまの OpenPay では、token はどの結果も変えない。** facilitator の settle は、token の有無にかかわらず
+**C2 の時点の OpenPay では、token はどの結果も変えなかった** (§22 から、token を受け取った要求だけが決済の状態を問い合わせ、
+回答を渡せる)。 facilitator の settle は、token の有無にかかわらず
 最初に verify した resource と照合し、token は渡されたときだけ照合する。記録は SET NX で 1 回だけ書かれるので、
 記録があれば token はこちらが受け取ったものと同じ。token は、OpenPay が token を必須にしたときのための準備で、
 守りとしては数えない。155 秒の窓は facilitator が token を出す条件 (残り 95 秒以上) を満たすので、上の記録が
@@ -1336,7 +1336,7 @@ verify の 200 の本文の `reservationToken` が `^[A-Za-z0-9_-]{1,71}$` に�
 
 - **C2b (C2 のあとの別の PR):** settle が 202 か結果不明のとき、JPYC だけ facilitator の status に問い合わせる
   (3 回まで・30 秒以内・要求の開始から 270 秒を超えない。`state: 'settled'` のときだけ結果を変える。`unused` は
-  「請求されていない」ではないので 402 にしない。relay には status がない)。→ 見送った (§22)。
+  「請求されていない」ではないので 402 にしない。relay には status がない)。→ §22 (OpenPay の予約の照合が入ってから入れた)。
 - アダプタごとに上流の上限を変えること (http は 35 秒など)。1 つの定数のほうが期限の窓の規則が簡単なので、しない。
 - 予約の鍵が作れることの確かめのうち、USDC の条件の側 (network と asset) は、`validateUsdcFace` と `arcFaceProblem` が
   すでに保証しているので外れない (型を絞るための確かめで、守りとしては数えない)。
@@ -1397,63 +1397,130 @@ golden にない、買い手に見える変化: USDC (Base / Arc) の支払い�
 - 最終監査 (Fable 5.2): 出してよい (文書と PR の本文の直しのみ)。別の `q` の照合は facilitator が記録を残せたときだけ・
   時間切れの 502 のあとの 409・アダプタの期限のテストは定数の関係だけ・期限のあとと再起動のあとの再送、を書き足した。
 
-## 22. フェーズ C2b: 決済の状態の問い合わせは見送り・文書の直し (2026-12-20)
+## 22. フェーズ C2b: 決済の状態の問い合わせ (OpenPay の予約の照合つき)・文書の直し (2026-12-20〜21)
 
-### 決めたこと
+### 経過
 
-- JPYC の settle が 202 か結果不明のとき、OpenPay の `POST /api/facilitator/status` に問い合わせ、`settled` なら
-  回答を渡す案 (§21 の「やっていないこと」) は、**入れない** (持ち主の判断、2026-12-20)。応答は C2 のまま
-  (`502 settlement_pending` / `500 settlement_unknown`、回答は渡さない)。
-- 文書の誤りを 3 つ直す: 「OpenPay の管理画面の売上と突き合わせて」(そのような画面を前提にしていた。代わりに、
+- 最初の案は、JPYC の settle が 202 か結果不明のとき、OpenPay の `POST /api/facilitator/status` に問い合わせ、
+  `settled` なら回答を渡すものだった (§21 の「やっていないこと」)。いったん見送った (持ち主の判断、2026-12-20)。
+  理由は下の「最初の案を見送った理由」。
+- OpenPay に、status が予約の token で「この token の settle が送った決済か」を答えるよう依頼し、OpenPay の PR #1303
+  (`feat/facilitator-status-reservation-binding`) で入った。それを使って作り直したのがこの節の実装 (2026-12-21)。
+- 同じ PR で文書の誤りを 3 つ直した: 「OpenPay の管理画面の売上と突き合わせて」(そのような画面を前提にしていた。代わりに、
   rail ごとの入金の確かめ方を書いた: JPYC は forwarder 経由・Base は直接・Arc は Gateway 残高で 1 件ずつは言い切れない)、
   202 の意味 (OpenPay が送った決済の確定待ちだけではない)、§21 の表の「別の `q` の使い回しでも上流は 1 回ただで動く」
   (OpenPay が予約を読めるときは verify が断るので、上流は動かない)。
 
-### なぜ入れないか
+### OpenPay の status が答えること (PR #1303)
 
-突き合わせた先: OpenPay origin/main 300642b7。
+- settle が、verify の token で予約を使い (`consumed`)、冪等の鍵を自分で取って取引を送ったときだけ、送った直後
+  (確定を待つ前) に「支払い (chainId・from・nonce) ↔ token ↔ 送った取引の hash」を 30 分残す。書けなくても settle の
+  応答は変わらない。token なしの settle・別の入口の送信・置き換えの取引では残さない。
+- status の本文に `reservationToken` があれば、応答に `reservation: 'matched' | 'unmatched'` が付く。`matched` は、署名済み
+  の本文から求めた支払いの記録がこの token のもので、記録した取引のレシートが成功し、その中にこの nonce の `Settled`
+  があるときだけ。そのとき `state` は `'settled'`、`txHash` は記録した取引。
+- `unmatched` は確定の答えではない (記録がない・token が違う・別の取引で確定・未確定・30 分を過ぎた・KV や RPC の一時的
+  な失敗)。token のない問い合わせの応答と、回数の上限 (同じ IP から 60 秒で 30 回) は変わらない。
+- OpenPay への追加の依頼 (Codex のコードレビュー): #1303 の status は、token なしと同じ解決 (`authorizationState` の RPC
+  を含む) を最後まで待ってから記録を照合する。status の関数の上限は 15 秒なので、その RPC だけが遅いと、記録と成功
+  レシートがあっても `matched` を返す前に打ち切られ、こちらは救えない (回答を渡さない側)。署名と fee の確かめのあとは、
+  記録の照合を先にしてほしい。
+- OpenPay の settle の関数の上限は 30 秒で、確定を待つ上限 (60 秒) より短い。確定が遅いと、こちらには 202 ではなく
+  関数の打ち切り (5xx) が届き、`500 settlement_unknown` になる。記録は送った直後に書かれるので、この場面も救える。
 
-- status の `settled` は「この authorization が、この分割の条件で決済された」ことの確認で、どの resource (`q`) の
-  ための、どの settle が送った決済かは確かめない (`lib/x402/facilitatorStatus.ts`。nonce にも resource は入らない)。
-- 「この要求の verify が予約の token を受け取った」かつ「settle の 202 に取引番号がある (または結果不明)」に絞る案も
-  作ったが、ほかの要求・経路の送信を自分のものと取り違える道が残る (Codex の計画レビュー 2 回目):
-  - 同じ支払い・同じ `q` を別のインスタンスに 2 本送り、token を持たない方が先に settle すると、そちらは普通に 200 で
-    回答を受け取る。token を持つ方の settle が、先の送信の取引番号が記録されたあと、確定する前に使用済みの確かめを
-    通ると、予約の consume が「再送」になって先へ進み、冪等の重複として先の送信の取引番号つきの 202 になる
-    (`relayBroadcast.ts`。確定したあとなら、使用済みとして取引番号なしの 202 になる: `forwarderRecover.ts`)。status は
-    `settled` なので、回答が 2 回渡る。いまは 2 本目が 502 で、回答は 1 回。
-  - 予約を作らない入口 (verify を呼ばない facilitator の settle・relay の recover) で先に送られ、まだ確定していない
-    支払いを持ち込むと、こちらの要求が予約を作って token を得て、settle は先の送信の取引番号つきの 202 を返す。recover と facilitator は
-    入口をまたぐ冪等の鍵を共有し、recover が記録した取引番号を facilitator の重複が受け取る (`relayGuards.ts` の
-    `makeRecoverIdempotency`、OpenPay のテストも固定している)。先の経路で何かを渡していれば、同じ受取先・同じ金額・
-    同じ手数料の分割のときに、1 回の支払いで 2 回渡る。
-  - OpenPay の予約の KV が読めない・記録がない・壊れているときは、予約の照合そのものが飛ばされる。
-- 別の `q` の使い回しは OpenPay の予約が断る (resource はクエリ込みの URL。`lib/listing.ts` の `acceptsFor`)。だから
-  穴は「同じ `q` の 2 回目」「ほかの経路との二重」「OpenPay 側の障害」に限られる。それでも、支払いの道に分かっている
-  穴を足さない。実購入はまだなく、救える買い手がどれだけいるかも分からない。
-- 条件を絞ったぶん、救えない正当な場面もある (Codex): 上流の失敗のあとの再試行 (OpenPay の予約は残り、token は
-  再発行されない)、自分の送信が revert して別の送信が先に通った、すでに採掘された重複 (取引番号なしの 202)。
+### ゲートウェイがすること (lib/purchase.ts・lib/openpay.ts)
 
-### 根本の直し方 (OpenPay への依頼)
+1. JPYC の settle の結果が進行中 (202) か不明 (応答なし・5xx など) で、この要求の verify が形の正しい token を受け取って
+   いたときだけ、status に問い合わせる。本文は verify と同じものに `reservationToken` を足す (`settlementStatus`)。
+   token のない要求 (同じ支払いの 2 本目・OpenPay の KV の不調) と USDC (relay に status がない) は問い合わせない。
+2. 待ちは 2・5・10 秒で、最大 3 回。settle の終わりから 30 秒・要求の開始から 270 秒を過ぎたら始めない。1 回 20 秒で
+   打ち切る。経過は単調な時計 (`performance.now`) で測り、待ったあと送る直前にも確かめる。
+3. 確定と読むのは、200・`ok: true`・`state: 'settled'`・`reservation: 'matched'`・取引番号の形の `txHash` がそろったとき
+   だけ (`statusOutcome`)。そのとき 200 で回答を返し、領収ヘッダーは `{ success: true, transaction, network, payer }`
+   (`transaction` は status の `txHash`、`network` と `payer` は署名どおり。OpenPay の署名つき領収は作らない)。
+4. `unused`・`indeterminate`・`unmatched`・応答なし・5xx・読めない本文は聞き直す。429 と、それ以外の 4xx では止める。
+   最後まで確定しなければ、応答は今までどおり (`502 settlement_pending` / `500 settlement_unknown`)。`unused` も
+   「請求なし」ではないので 402 にしない。
+5. pin の確かめ (`validateJpycRequirements`) は status にも通す。合わなければ送らずに、今までどおりの応答にする。
+6. 予約 (lib/claims.ts) は settle を送ったので、問い合わせの結果によらず残す。
+7. 記録は固定の言葉だけ: `settle pending, settled per status check (jpyc)` / `settle outcome unknown, settled per status
+   check (jpyc)` / `status check did not confirm settlement (jpyc, <unused | indeterminate | unmatched | no answer |
+   rate limited | refused | not sent>)`。取引番号・token・`q`・支払いは書かない。
 
-facilitator の settle が実際に送信を引き受けたとき (token の一致する予約を自分で consume し、冪等の鍵を自分で
-取れたとき)、その送信の取引 (と、relayer が同じ取引 nonce で置き換えた取引) と予約 (token と resource) の対応を
-保存し、status が token を受け取って、その記録した取引で確定したときだけ「この予約の決済」と答える。同じ
-authorization を別の取引が実行して確定したとき (いまの status は、それも探して `settled` と答える:
-`facilitatorStatus.ts`) は、この予約の決済とは答えない。入ったら、この案を作り直す。計画レビューで固まった点は
-次のとおり。
+### 1 回の支払いで回答を渡すのは 1 回
 
-- 待ちの間合いは 2・5・10 秒。settle の終わりから 30 秒・要求の開始から 270 秒を過ぎたら始めない。1 回 20 秒で
-  打ち切る (JPYC は settle の終わりまで最長およそ 230 秒、足されるのは最大 50 秒で、`maxDuration` 300 秒に収まる)。
-  経過は単調な時計で測り、待ったあと送る直前にも確かめる。
-- 確定と読むのは 200・`ok: true`・`state: 'settled'`・取引番号の形の `txHash` に加えて、OpenPay の応答が「この予約の
-  決済」と示したときだけ (いまの status の 4 つの条件だけでは足りない)。`unused` は「請求なし」ではないので 402 に
-  しない。429 と 4xx では止め、応答なし・5xx では続ける。
-- 領収ヘッダーは `{ success: true, transaction, network, payer }` だけ (OpenPay の署名つき領収は作らない)。
+回答を渡すのは「自分の settle の 200」か「自分の token での `matched`」のときだけ。どちらも、その要求自身が送った取引が
+authorization を実行したときにしか起きず、authorization の nonce は 1 回しか実行できない。token は予約ごとに 1 つだけ
+作られ、予約を作った verify にだけ返る。だから、同じ支払いを別のインスタンスに送っても、回答が渡るのは 1 回まで
+(最初の案で問題になった 3 つの経路は、どれも記録がないか別の取引になるので `unmatched`)。
+
+### 救えない場面 (今までどおりの応答)
+
+- token を受け取れなかった要求 (同じ支払いの 2 本目、上流の失敗のあとの再試行 [OpenPay の予約は残り、token は
+  再発行されない]、OpenPay の KV の不調)。
+- 自分の送信が revert した・置き換えられた・第三者に先に通された (請求されても回答は渡らない。安全な側)。
+- 最後の問い合わせより遅い確定 (status がすぐ答えれば、問い合わせは settle の終わりから 2・7・17 秒。50 秒近くまで
+  見るのは、問い合わせの応答が遅いときだけ)。OpenPay の KV や RPC の失敗が 3 回続いた。429。
+
+### 最初の案を見送った理由 (2026-12-20)
+
+突き合わせた先: OpenPay origin/main 300642b7。status の `settled` は「この authorization が、この分割の条件で決済された」
+ことの確認で、どの settle が送った決済かは確かめない。「この要求の verify が token を受け取った」かつ「settle の 202 に
+取引番号がある (または結果不明)」に絞っても、ほかの要求・経路の送信を自分のものと取り違える道が残った (Codex の
+計画レビュー 2 回目):
+
+- 同じ支払い・同じ `q` を別のインスタンスに 2 本送り、token を持たない方が先に settle すると、そちらは普通に 200 で回答を
+  受け取る。token を持つ方の settle が、先の送信の取引番号が記録されたあと、確定する前に使用済みの確かめを通ると、
+  予約の consume が「再送」になって先へ進み、冪等の重複として先の送信の取引番号つきの 202 になる (`relayBroadcast.ts`)。
+- 予約を作らない入口 (verify を呼ばない facilitator の settle・relay の recover) で先に送られ、まだ確定していない支払いを
+  持ち込むと、こちらの要求が予約を作って token を得て、settle は先の送信の取引番号つきの 202 を返す (recover と
+  facilitator は入口をまたぐ冪等の鍵を共有する: `relayGuards.ts` の `makeRecoverIdempotency`)。
+- OpenPay の予約の KV が読めない・記録がない・壊れているときは、予約の照合そのものが飛ばされる。
+
+別の `q` の使い回しは OpenPay の予約が断る (resource はクエリ込みの URL。`lib/listing.ts` の `acceptsFor`) ので穴は狭かった
+が、支払いの道に分かっている穴を足さないことにした。PR #1303 の `matched` で、3 つとも塞がる (上の「1 回だけ」)。
+
+### 出す順番
+
+OpenPay の PR #1303 が本番に入ってから、こちらを出す。先に出しても安全 (いまの本番の status は token を読まず
+`reservation` を返さないので、`matched` にならず回答を渡さない) だが、settle が進行中・不明のたびに最大 3 回の問い合わせ
+で応答が遅れるだけになる。
+
+### 時間
+
+JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 秒・verify 35 秒・上流 125 秒・settle 60 秒)。問い合わせで
+足されるのは最大 50 秒 (settle の終わりから 30 秒以内に始め、1 回 20 秒で打ち切る) で、およそ 280 秒。要求の開始から 270 秒を
+過ぎたら始めないので、どの場合も 290 秒ほどで終わる (`maxDuration` 300 秒。この関係は test/reservation.test.ts で定数から
+確かめる。スケジューラーの遅れは含まない目安)。
+
+### テスト
+
+- test/status.test.ts (50 件・偽の時計): 問い合わせる条件 (token の有無・形・USDC・settle の 200 と拒否では聞かない・202 の
+  本文の形によらず聞く)、本文 (verify と同じ + token)、確定と読む応答 (`matched` だけ。`unmatched`・`reservation` なし・
+  綴り違い・`matched` でも `unused` / `indeterminate`・`ok` の形・200 以外・取引番号の形・読めない本文・応答なし)、
+  `unmatched` のあとの `matched` で渡す、429 と 4xx で止める、待ちの間合い・30 秒の窓・270 秒の打ち切り・遅い問い合わせ
+  (20 秒ずつなら 2 回、6・7・20 秒なら 3 回目が 30 秒に始まり 50 秒に終わる)、1 回 20 秒の打ち切り (応答が来ない・
+  本文が来ないの両方。`AbortSignal.timeout` を偽の時計で動かし、渡す上限が 20,000 ms であることも確かめる)、タイマーを
+  残さない、問い合わせ中とその後の 409 (確かめられなかったときも、`matched` で渡したあとも。上流は 1 回)、
+  270 秒の打ち切りの起点が要求の開始であること (上流と settle が遅い場面)、2 つの支払いを並べても取り違えない (支払いごとに別の token を返し、status は
+  支払いと token の組が合うときだけ matched)、pin が変わったら送らない、記録に取引番号・token・`q`・支払いを書かない。
+- わざと壊して落ちることを確かめた (7 通り): `matched` を見ない・token のない要求も問い合わせる・status に token を
+  送らない・`unmatched` で聞き直しをやめる・status の上限を 60 秒にする・`matched` で渡したあと予約を外す・
+  270 秒を settle の開始から数える。待ったあとの確かめ直しは、偽の時計では待ちがぴったり終わるのでテストで区別
+  できない (消しても通る。実害はなく、把握だけ)。
+- test/reservation.test.ts: settle の結果不明のあとの予約 (偽の時計で問い合わせを進める)、所要時間の定数。
+- golden (§15 の 4 場面を追加。今までの 384 場面は 1 件も変わらない): 202 (取引番号あり・なし) と 5xx のあとの `matched`、
+  token なしでは問い合わせない。
 
 ### レビューの経過
 
-- 計画レビュー (Codex gpt-6.1-sol xHigh・読むだけ、2 回。Fable 5.2 は利用上限のため): 1 回目は P1 (status の
-  `settled` はこの要求のための決済とは限らない)・P2 (同じ URL の二重)・golden の作り・時間の計算・文書。2 回目は、
-  token と取引番号で絞っても P1 が残る (上の 2 つ目)、と「残る穴」の書き方が狭すぎる。
-- 持ち主の判断: 回答を渡すのは見送り、OpenPay に直してもらう。
+- 最初の案の計画レビュー (Codex gpt-6.1-sol xHigh・読むだけ、2 回。Fable 5.2 は利用上限のため): 1 回目は P1 (status の
+  `settled` はこの要求のための決済とは限らない)・P2 (同じ URL の二重)。2 回目は、token と取引番号で絞っても P1 が残る。
+- 持ち主の判断: 見送り、OpenPay に直してもらう。文書だけの変更は Codex のレビュー・差分確認と Opus の最終監査を通した。
+- OpenPay PR #1303 のあとの作り直し:
+  - コードレビュー (Codex gpt-6.1-sol xHigh・読むだけ): 直してから。P0・P1 なし、1 回の支払いで 2 回渡る道は見つからない。
+    P2 2 件 (OpenPay の status が記録の照合の前に RPC を待つ → OpenPay への追加の依頼として上に書いた・20 秒の上限を
+    外しても通るテスト → テストを足した)、P3 2 件 (並行テストの token・古いコメント) を直した。
+  - 修正差分の確認 (Codex): 出してよい。
+  - 最終監査 (Fable 5.2): 出してよい。P0〜P2 なし。P3 (古いスナップショット 3 件・`matched` のあとも予約が残るテスト・
+    270 秒の起点のテスト・待ったあとの確かめ直し・この節の言い回し・README の記録の説明) を直した。

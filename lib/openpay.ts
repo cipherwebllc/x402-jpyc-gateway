@@ -18,6 +18,8 @@ const PROBE_LISTING_TTL_MS = 30 * 60_000;
 export const READ_TIMEOUT_MS = 5_000;
 export const VERIFY_TIMEOUT_MS = 35_000;
 export const SETTLE_TIMEOUT_MS = 60_000;
+// facilitator の状態の問い合わせ (読むだけ) は、OpenPay 側の上限 15 秒より長く待つ。
+export const STATUS_TIMEOUT_MS = 20_000;
 
 // forPayment を省略したときは支払い扱い (厳しい側の 5 分) にする。
 export function termsMaxAgeMs(forPayment?: boolean): number {
@@ -106,6 +108,52 @@ export function settleOutcome({ status, body }: OpenPayReply): SettleOutcome {
   return { kind: 'unknown' };
 }
 
+const TRANSACTION_HASH = /^0x[0-9a-fA-F]{64}$/;
+
+/** Polygon などの取引番号 (0x と 64 桁の 16 進) の形か。 */
+export function isTransactionHash(value: unknown): value is string {
+  return typeof value === 'string' && TRANSACTION_HASH.test(value);
+}
+
+export type StatusOutcome =
+  /**
+   * この要求の予約の token で settle が送った取引で、決済が確定している (reservation: 'matched'。OpenPay が
+   * token と取引の記録・レシート・Settled event まで照合した)。
+   */
+  | { kind: 'settled'; transaction: string }
+  /**
+   * そう確かめられなかった。unused も「請求なし」とは言えず (settle がまだ進んでいるかもしれない)、unmatched も
+   * 確定の答えではない (OpenPay の KV や RPC の一時的な失敗でもなる)。settled でも matched でなければここ。
+   */
+  | { kind: 'not_settled'; state: 'unused' | 'indeterminate' | 'unmatched' }
+  /** 429: 送信元の IP ごとの回数の上限。続けて問い合わせても通らない。 */
+  | { kind: 'rate_limited' }
+  /** 429 以外の 4xx: 本文や署名を断った。送り直しても変わらない。 */
+  | { kind: 'refused' }
+  /** 応答なし・時間切れ・5xx・3xx・読めない本文・形の合わない 200。 */
+  | { kind: 'no_answer' };
+
+/**
+ * facilitator の状態の問い合わせ (POST /api/facilitator/status に reservationToken を付けたもの) の応答を読む。
+ * 確定と読むのは、200 で ok が true、state が 'settled'、reservation が 'matched'、txHash が取引番号の形のときだけ。
+ * status の settled だけでは、どの settle が送った決済かが分からない (別の要求・別の入口の送信でも settled になる)。
+ */
+export function statusOutcome({ status, body }: OpenPayReply): StatusOutcome {
+  if (status === 200) {
+    if (body?.ok !== true) return { kind: 'no_answer' };
+    if (body.state === 'settled') {
+      if (!isTransactionHash(body.txHash)) return { kind: 'no_answer' };
+      if (body.reservation !== 'matched') return { kind: 'not_settled', state: 'unmatched' };
+      return { kind: 'settled', transaction: body.txHash };
+    }
+    if (body.state === 'unused' || body.state === 'indeterminate') return { kind: 'not_settled', state: body.state };
+    return { kind: 'no_answer' };
+  }
+  if (status === 429) return { kind: 'rate_limited' };
+  if (status !== null && status >= 400 && status < 500) return { kind: 'refused' };
+  return { kind: 'no_answer' };
+}
+
 // facilitator は verify / settle の本文が UTF-8 で 4096 byte を超えると 413 で断る。
 export const FACILITATOR_BODY_LIMIT_BYTES = 4096;
 // verify が返す予約の token は `x402r1_` と 64 桁の 16 進。settle に渡すのは、この長さまでの安全な文字だけ。
@@ -151,9 +199,11 @@ export function reservationTokenOf(reply: OpenPayReply): ReservationToken {
   return typeof token === 'string' && RESERVATION_TOKEN.test(token) ? { kind: 'token', token } : { kind: 'malformed' };
 }
 
+const FACILITATOR_TIMEOUT_MS = { verify: VERIFY_TIMEOUT_MS, settle: SETTLE_TIMEOUT_MS, status: STATUS_TIMEOUT_MS };
+
 // async にしない: pin の不一致は呼んだその場で throw し、facilitator には何も送らない。
 function callFacilitator(
-  path: 'verify' | 'settle',
+  path: 'verify' | 'settle' | 'status',
   paymentPayload: unknown,
   paymentRequirements: PaymentRequirements,
   reservationToken?: string,
@@ -162,7 +212,7 @@ function callFacilitator(
   return postToOpenPay(
     '/api/facilitator/' + path,
     facilitatorBody(paymentPayload, paymentRequirements, reservationToken),
-    path === 'verify' ? VERIFY_TIMEOUT_MS : SETTLE_TIMEOUT_MS,
+    FACILITATOR_TIMEOUT_MS[path],
   );
 }
 
@@ -180,6 +230,19 @@ export function settlePayment(
   reservationToken?: string,
 ): Promise<OpenPayReply> {
   return callFacilitator('settle', paymentPayload, paymentRequirements, reservationToken);
+}
+
+/**
+ * この支払いの決済の状態を、facilitator に問い合わせる (読むだけ。settle も送金もしない)。本文は verify と同じものに、
+ * verify が返した予約の token を足す。OpenPay は token があるときだけ、この token の settle が送った取引で決済されたか
+ * (reservation: 'matched' | 'unmatched') を答える。
+ */
+export function settlementStatus(
+  paymentPayload: unknown,
+  paymentRequirements: PaymentRequirements,
+  reservationToken: string,
+): Promise<OpenPayReply> {
+  return callFacilitator('status', paymentPayload, paymentRequirements, reservationToken);
 }
 
 export function encodePaymentResponse(settle: Record<string, unknown>): string {
