@@ -18,6 +18,7 @@ import {
   paymentRequiredHeader, usdcAccept, usdcFace, v2Accept, response,
   arcV2Accept, arcHeaderFor, arcPaymentRequiredHeader, usdcFaceWithArc, paymentSignatureFor,
   jpycPayment, jpycPaymentHeader, usdcAuthorization, usdcV1PaymentHeader,
+  adapterEnv,
 } from './fixtures';
 
 function url(path = '?q=hello'): string {
@@ -131,6 +132,7 @@ describe('GET /api/consult', () => {
     vi.stubEnv('MY_RESOURCE_ID', resourceId);
     vi.stubEnv('EXPECTED_RECIPIENT', merchant);
     vi.stubEnv('EXPECTED_USDC_RECIPIENT', usdcMerchant);
+    for (const [name, value] of Object.entries(adapterEnv)) vi.stubEnv(name, value);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fetchMock = fetchFor();
     vi.stubGlobal('fetch', fetchMock);
@@ -517,13 +519,16 @@ describe('GET /api/consult', () => {
     expect(relayCallsTo(fetchMock, 'requirements')).toHaveLength(1);
   });
 
-  it('does not cache a null USDC face', async () => {
+  it('holds a missing (404) USDC face for 5 seconds, then reads it again', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(10_000);
     fetchMock = fetchFor({ usdc: true, requirementsStatus: 404 });
     vi.stubGlobal('fetch', fetchMock);
 
     await GET(new Request(url()));
     await GET(new Request(url('?q=again')));
-
+    expect(relayCallsTo(fetchMock, 'requirements')).toHaveLength(1);
+    clock.mockReturnValue(15_000);
+    await GET(new Request(url('?q=later')));
     expect(relayCallsTo(fetchMock, 'requirements')).toHaveLength(2);
   });
 
@@ -893,6 +898,8 @@ describe('GET /api/consult', () => {
 
     it('drops the cached USDC face when the relay reports it gone (404)', async () => {
       const now = vi.spyOn(Date, 'now').mockReturnValue(T0);
+      // The 5-second hold on failed reads runs on the monotonic clock; let it follow this test's clock.
+      vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
       const state: FacilitatorState = { usdc: true };
       fetchMock = fetchFor(state);
       vi.stubGlobal('fetch', fetchMock);
@@ -949,6 +956,7 @@ describe('GET /api/consult', () => {
 
     it('drops the cached listing when OpenPay reports it gone (404)', async () => {
       const now = vi.spyOn(Date, 'now').mockReturnValue(T0);
+      vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
       const state: FacilitatorState = {};
       fetchMock = fetchFor(state);
       vi.stubGlobal('fetch', fetchMock);

@@ -16,6 +16,7 @@ import { resetArcProblemLog, resetUsdcFaceCache } from '@/lib/usdcFace';
 import {
   OPENPAY, attacker, buyer, jpycPaymentHeader, listing, merchant, resource, resourceId, response, usdcFaceWithArc,
   usdcMerchant, usdcV1PaymentHeader,
+  adapterEnv,
 } from './fixtures';
 
 vi.mock('@/lib/adapters', () => ({ selectedAdapter: vi.fn() }));
@@ -104,6 +105,7 @@ describe('status checks after a JPYC settle that is pending or unknown', () => {
     vi.stubEnv('MY_RESOURCE_ID', resourceId);
     vi.stubEnv('EXPECTED_RECIPIENT', merchant);
     vi.stubEnv('EXPECTED_USDC_RECIPIENT', usdcMerchant);
+    for (const [name, value] of Object.entries(adapterEnv)) vi.stubEnv(name, value);
     logs = [];
     const record = (...args: unknown[]) => { logs.push(args.join(' ')); };
     vi.spyOn(console, 'error').mockImplementation(record);

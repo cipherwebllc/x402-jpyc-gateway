@@ -3,20 +3,39 @@
 import { OPENPAY_ORIGIN, READ_TIMEOUT_MS, termsMaxAgeMs } from './openpay';
 import { decodePaymentSignature } from './paymentHeader';
 import { arcFaceProblem, sameJson, sellerConfig, validateUsdcFace } from './sellerPins';
+import { TermsCache, type TermsRead } from './termsCache';
 import type { SellerConfig, UsdcFace } from './types';
-
-let usdcFaceCache: UsdcFace | null = null;
-let usdcFaceCachedAt = 0;
-// 並行する requirements 取得も「後から開始した取得」の結果だけを反映する (完了順は問わない)。
-let usdcFetchSeq = 0;
-let usdcAppliedSeq = 0;
 // Arc problems already logged, so a dropped Arc face does not log on every request.
 const loggedArcProblems = new Set<string>();
 
+async function readUsdcFace(resourceId: string): Promise<TermsRead> {
+  let res: Response;
+  try {
+    res = await fetch(
+      OPENPAY_ORIGIN + '/api/x402/relay/requirements?resourceId=' + encodeURIComponent(resourceId),
+      { cache: 'no-store', signal: AbortSignal.timeout(READ_TIMEOUT_MS) },
+    );
+  } catch {
+    return { kind: 'unavailable', reason: 'OpenPay USDC requirements unavailable (request failed)' };
+  }
+  // 404 は USDC 面の無効化 / リレー停止の確かな知らせ。止めた USDC 面をキャッシュから出し続けない。
+  if (res.status === 404) return { kind: 'gone', reason: 'OpenPay USDC requirements not found (HTTP 404)' };
+  if (!res.ok) return { kind: 'unavailable', reason: `OpenPay USDC requirements unavailable (HTTP ${res.status})` };
+  try {
+    return { kind: 'ok', value: await res.json() };
+  } catch {
+    return { kind: 'unavailable', reason: 'invalid USDC requirements response' };
+  }
+}
+
+// 検証済みの決済条件だけをキャッシュする。USDC の verify / settle はこの値を使う。
+const usdcFaceCache = new TermsCache<UsdcFace>({
+  read: readUsdcFace,
+  timedOut: 'OpenPay USDC requirements unavailable (request timed out)',
+});
+
 export function resetUsdcFaceCache(): void {
-  usdcFaceCache = null;
-  usdcFaceCachedAt = 0;
-  usdcAppliedSeq = usdcFetchSeq;
+  usdcFaceCache.reset();
 }
 
 export function resetArcProblemLog(): void {
@@ -53,58 +72,24 @@ export function isArcPayment(face: UsdcFace, paymentSignatureHeader: string): bo
   return sameJson(accepted, face.arc.v2Accept);
 }
 
-function cachedUsdcFace(resourceId: string, maxAgeMs: number, config: SellerConfig): UsdcFace | null {
-  if (usdcFaceCache?.resourceId !== resourceId || Date.now() - usdcFaceCachedAt >= maxAgeMs) {
-    return null;
-  }
-  validateUsdcFace(usdcFaceCache, config);
-  return servedUsdcFace(structuredClone(usdcFaceCache), config);
-}
-
 // forPayment を省略したときは支払い扱い (厳しい側の 5 分) にする。
+// 取れない (404・失敗) ときは null (JPYC だけを出す)。pin が合わないときは throw (両方の rail を止める)。
 export async function usdcFace(options: { forPayment?: boolean } = {}): Promise<UsdcFace | null> {
   const config = sellerConfig();
   if (!config.expectedUsdcRecipient) return null;
-  const { resourceId } = config;
   const maxAgeMs = termsMaxAgeMs(options.forPayment);
-  // ヒットで usdcFaceCachedAt を更新してはならない。USDC の verify / settle はこの値を使う。
-  const cached = cachedUsdcFace(resourceId, maxAgeMs, config);
-  if (cached) return cached;
-
-  const seq = ++usdcFetchSeq;
-  const startedAt = Date.now();
-  let value: unknown;
-  try {
-    const res = await fetch(
-      OPENPAY_ORIGIN + '/api/x402/relay/requirements?resourceId=' + encodeURIComponent(resourceId),
-      { cache: 'no-store', signal: AbortSignal.timeout(READ_TIMEOUT_MS) },
-    );
-    if (res.status === 404) {
-      // USDC 面の無効化 / リレー停止の確定シグナル。止めた USDC 面をキャッシュから出し続けない。
-      if (seq > usdcAppliedSeq) {
-        usdcAppliedSeq = seq;
-        if (usdcFaceCache?.resourceId === resourceId) {
-          usdcFaceCache = null;
-          usdcFaceCachedAt = 0;
-        }
-      }
-      return null;
-    }
-    if (!res.ok) return null;
-    value = await res.json();
-  } catch {
-    return null;
-  }
-  // Trust failures must stop both rails, outside the availability fallback above.
-  validateUsdcFace(value, config);
-  const served = servedUsdcFace(structuredClone(value), config);
-  if (Date.now() - startedAt >= maxAgeMs) return null;
-  if (seq > usdcAppliedSeq) {
-    usdcAppliedSeq = seq;
-    usdcFaceCache = value;
-    usdcFaceCachedAt = startedAt;
-    return served;
-  }
-  // 後から開始した取得の結果が先に反映済み。古い応答ではなくそちらに従う。
-  return cachedUsdcFace(resourceId, maxAgeMs, config);
+  const result = await usdcFaceCache.get(config.resourceId, maxAgeMs, (value) => {
+    validateUsdcFace(value, config);
+    // Arc の金額・ヘッダーの不一致もキャッシュに入れる前に断る (入れてしまうと、OpenPay が直しても 5 分 / 30 分
+    // 両方の rail が止まる)。servedUsdcFace は値を書き換えない。
+    servedUsdcFace(value, config);
+    return value;
+  });
+  if (result.kind === 'rejected') throw result.error;
+  if (result.kind !== 'ok') return null;
+  // キャッシュのヒットでも、待っていた取得の結果でも、要求ごとに pin を確かめ直す (年齢より先に: 偽の値は古くても断る)。
+  validateUsdcFace(result.value, config);
+  const served = servedUsdcFace(structuredClone(result.value), config);
+  if (Date.now() - result.startedAt >= maxAgeMs) return null;
+  return served;
 }

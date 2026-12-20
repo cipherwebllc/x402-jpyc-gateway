@@ -4,6 +4,7 @@
 // この要求が予約の token を持っていれば OpenPay に決済の状態を問い合わせる (confirmSettlement)。
 
 import { selectedAdapter } from './adapters';
+import { adapterProblem, selectedAdapterMaxInputBytes } from './adapters/catalog';
 import {
   claimAuthorization,
   hasValidityWindow,
@@ -340,6 +341,14 @@ export async function consult(request: Request): Promise<Response> {
   // 402 ゲートと掲載値の鮮度 (5 分 / 30 分) は必ずこの 1 変数から決める。
   const hasPayment = hasPaymentHeaders(paymentHeader, paymentSignatureHeader);
 
+  // 上流を動かせない設定なら、支払いの条件を見せない (見せると、買い手は払えない売り物に署名させられる)。
+  // OpenPay には何も聞かない。
+  const problem = adapterProblem();
+  if (problem !== null) {
+    console.error(`[openpay-x402] ${problem}`);
+    return jsonResponse(500, { error: 'accepts_unavailable' });
+  }
+
   let accepts: PaymentRequirements[];
   let usdc: UsdcFace | null;
   try {
@@ -357,6 +366,11 @@ export async function consult(request: Request): Promise<Response> {
   const q = new URL(request.url).searchParams.get('q');
   if (!q) {
     return jsonResponse(400, { error: 'q_required' });
+  }
+  // 上流が受け付けない長さの q は、verify の前に断る (予約も取らず、請求もない)。支払いなしの要求は q を見ない。
+  const maxInputBytes = selectedAdapterMaxInputBytes();
+  if (maxInputBytes !== undefined && Buffer.byteLength(q, 'utf8') > maxInputBytes) {
+    return jsonResponse(400, { error: 'q_too_long' });
   }
 
   const choice = choosePayment({ paymentHeader, paymentSignatureHeader }, accepts, usdc);

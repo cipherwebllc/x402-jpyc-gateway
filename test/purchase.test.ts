@@ -7,6 +7,7 @@ import {
   OPENPAY, arcPaymentRequiredHeader, arcV2Accept, catalogAccept, listing, merchant, paymentHeader,
   paymentPayload, paymentRequiredHeader, paymentSignatureFor, resource, resourceId, response, usdcAccept,
   usdcFace, usdcFaceWithArc, usdcMerchant, usdcV1PaymentHeader, v2Accept,
+  adapterEnv,
 } from './fixtures';
 
 vi.mock('@/lib/adapters', () => ({ selectedAdapter: vi.fn() }));
@@ -191,6 +192,7 @@ describe('two concurrent paid requests on one module', () => {
     vi.stubEnv('MY_RESOURCE_ID', resourceId);
     vi.stubEnv('EXPECTED_RECIPIENT', merchant);
     vi.stubEnv('EXPECTED_USDC_RECIPIENT', usdcMerchant);
+    for (const [name, value] of Object.entries(adapterEnv)) vi.stubEnv(name, value);
     heldSettles = new Map();
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const route = ROUTES[String(input)];

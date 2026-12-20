@@ -47,7 +47,7 @@ npm run dev
 | `ADAPTER` | いいえ | `coo-icp`（既定）または `http` |
 | `COO_CANISTER_ID` | `coo-icp` 時 | coo-icp の canister ID |
 | `IC_HOST` | いいえ | IC エンドポイント。既定は `https://icp-api.io` |
-| `IC_IDENTITY_SEED` | `coo-icp` 時 | ランダムな秘密値。ここから canister を呼ぶ identity (Ed25519) を 8 個、決定的に作ります。coo-icp は匿名の呼び出しを受け付けないので、未設定だと支払いのあるリクエストは `502 upstream_error` になります (未課金)。値を知る人はゲートウェイの会話を読めるので、公開しないこと |
+| `IC_IDENTITY_SEED` | `coo-icp` 時 | ランダムな秘密値。ここから canister を呼ぶ identity (Ed25519) を 8 個、決定的に作ります。coo-icp は匿名の呼び出しを受け付けないので、未設定だと支払いの有無によらず `500 accepts_unavailable` を返し、決済条件を見せません。値を知る人はゲートウェイの会話を読めるので、公開しないこと |
 | `UPSTREAM_URL` | `http` 時 | JSON を返す上流 API URL |
 
 必須設定の欠落、出品 ID の前後の空白、不正な受取アドレスは、起動時に `OpenPay seller gate: ...` でまとめて報告します。受取先にゼロアドレスや既知の burn アドレス (`0x000000000000000000000000000000000000dEaD`、`0xdead000000000000000000000000000000000000`) は指定できません。設定エラー中は `/` を含む全ルートが利用できません。
@@ -67,14 +67,14 @@ coo-icp canister は caller (principal) ごとに会話を 1 つ持ち、LLM の
 - 1 リクエストは、空きを待つ時間も含めて 120 秒たつと打ち切りを始めます。通信の中断が終わるまでに、さらに 10 秒ほどかかることがあります。打ち切ったリクエストは `502 upstream_error` (未課金) になり、占有していた identity は空きに戻ります。ゲートウェイは回答を受け取らず、買い手にも渡しませんが、canister 側では生成が続き、質問と回答が保存されることがあります。
 - 複数のインスタンスが同じ identity を同時に使った場合は、canister が片方または両方を `Busy`・`Conflict`・`Cleared` で断ります (例: A の生成中に B が clear すると A は `Cleared` になり、B の `send_message` も A がまだ動いているので `Busy` になります)。断られたリクエストは `502 upstream_error` (未課金) になり、他の買い手の質問が文脈に混ざることはありません。
 - 質問と回答は、その identity で次に `clear_conversation` が成功するまで canister の会話に残ります。読めるのは `IC_IDENTITY_SEED` を持つ人と canister の管理者です。clear が消すのは動作中の会話だけです。canister がアップグレード時に書いた保存データやスナップショットには、消したあとも写しが残ることがあり、管理者はそれを読めます (coo-icp の README の Known gaps)。
-- canister の上限 (質問は 4,000 バイトまで、同時 20 件、モデル呼び出しは 1 分に 60 回) を超えた場合も `502 upstream_error` (未課金) です。
+- canister の上限のうち、質問の長さ (UTF-8 で 4,000 バイトまで) はゲートウェイが verify の前に確かめ、超えたら `400 q_too_long` (未課金) です。同時 20 件・モデル呼び出しは 1 分に 60 回の上限を超えた場合は `502 upstream_error` (未課金) です。
 
 ## Vercel へのデプロイ
 
 1. このリポジトリを Git プロバイダーへ push し、Vercel で Import します。
 2. URL が未確定なら、クイックスタートの仮設定で一度デプロイし、実 URL を使って OpenPay に掲載します。URL が先に確定している場合は掲載から始められます。
 3. 自分の出品 ID と受取先を使って上表の環境変数を Production（必要なら Preview も）に登録し、Vercel の既定の Next.js ビルド設定で再デプロイします。`MY_RESOURCE_URL` は最終的な Production URL と完全一致させます。
-4. 必須設定が揃っていても、出品が見つからない・非公開・掲載情報が不一致・OpenPay が一時停止中の場合は `500 {"error":"accepts_unavailable"}` を返し、402 や支払い処理を行いません。サーバーログは 404 を `OpenPay listing not found or not public (HTTP 404)`、5xx を `OpenPay temporarily unavailable (HTTP <status>)` と区別します。設定不足は起動時のエラーです。
+4. 必須設定が揃っていても、出品が見つからない・非公開・掲載情報が不一致・OpenPay が一時停止中の場合は `500 {"error":"accepts_unavailable"}` を返し、402 や支払い処理を行いません。サーバーログは 404 を `OpenPay listing not found or not public (HTTP 404)`、5xx を `OpenPay temporarily unavailable (HTTP <status>)` と区別します。設定不足は起動時のエラーです。アダプタの設定 (`ADAPTER` が不明・`COO_CANISTER_ID` / `IC_IDENTITY_SEED` / `UPSTREAM_URL` がない・`UPSTREAM_URL` や `IC_HOST` が http(s) の絶対 URL でない) が足りないときも、402 を見せずに `500 accepts_unavailable` を返し、理由 (`COO_CANISTER_ID is not set` など) をログに残します (払えない売り物に署名させないため)。
 
 ## OpenPay への掲載
 
@@ -86,7 +86,9 @@ coo-icp canister は caller (principal) ごとに会話を 1 つ持ち、LLM の
 4. 正当性表明を行って登録します。
 5. 自分の出品一覧から ID を `MY_RESOURCE_ID` に設定し、自分で管理する JPYC 受取先を `EXPECTED_RECIPIENT` に設定して再デプロイします。USDC を販売する場合は、OpenPay 側 USDC 面に登録した受取先を `EXPECTED_USDC_RECIPIENT` にも設定します。
 
-掲載・設定・デプロイ後、次で 402 を確認します。取得した出品の ID・URL・JPYC 受取先・forwarder を検証してから、掲載値をキャッシュします。キャッシュを使う時間は、支払いヘッダ付きのリクエストでは 5 分以内、402 を返すだけの支払いなしリクエストでは 30 分以内です (OpenPay 側の負荷を減らすため)。USDC の決済条件 (`/api/x402/relay/requirements`) も同じです。OpenPay で価格などを変えた場合、支払いなしの 402 に反映されるまで最大 30 分かかります。支払いは常に 5 分以内の掲載値で検証します。すぐ反映したいときは再デプロイしてください。
+掲載・設定・デプロイ後、次で 402 を確認します。取得した出品の ID・URL・JPYC 受取先・forwarder・asset・金額の内訳を検証してから、掲載値をキャッシュします。キャッシュを使う時間は、支払いヘッダ付きのリクエストでは 5 分以内、402 を返すだけの支払いなしリクエストでは 30 分以内です (OpenPay 側の負荷を減らすため)。USDC の決済条件 (`/api/x402/relay/requirements`) も同じです。OpenPay で価格などを変えた場合、支払いなしの 402 に反映されるまで最大 30 分かかります。支払いは常に 5 分以内の掲載値で検証します。すぐ反映したいときは再デプロイしてください。同時に来た要求は 1 回の取得を共有し、取得に失敗したとき (404 を含む) は 5 秒だけ取り直さずに同じ答えを返します。待つあいだに USDC の決済条件が 2 回続けて取り直しになったときは、`payment terms changed while reading` を記録し、取れなかった扱い (JPYC だけの 402) にします。
+
+JPYC は、ゲートウェイが pin を持つチェーン (Polygon `eip155:137` と Polygon Amoy `eip155:80002`) だけを売ります。それ以外のチェーンの決済条件は 402 から外し、ログに `JPYC accept on an unsupported network dropped` を 1 回だけ残します。
 
 ```sh
 curl -i "$MY_RESOURCE_URL"
@@ -141,7 +143,7 @@ OpenPay 本体の出品フォームで USDC 面の「Arc (Circle Gateway) でも
 
 ## x402scan への掲載
 
-USDC を販売していれば、`GET /openapi.json` を自動で公開します。**追加の設定はありません。** パスと origin は `MY_RESOURCE_URL` から、説明と価格 (`usdc.priceUsd`) は OpenPay の掲載情報から作ります。掲載情報は `/api/consult` とは別に読み、最大 30 分キャッシュするので、価格を変えてから文書に反映されるまで最大 30 分かかります。USDC が無効なとき、アダプタの設定が足りないとき、掲載情報や決済条件を確認できないときは `404` を返します (読み取りに失敗したら 1 分は読み直しません)。この取得に失敗しても、`/api/consult` には影響しません。必須の環境変数の不足は、ほかのルートと同じく起動時の設定エラーになります。
+USDC を販売していれば、`GET /openapi.json` を自動で公開します。**追加の設定はありません。** パスと origin は `MY_RESOURCE_URL` から、説明と価格 (`usdc.priceUsd`) は OpenPay の掲載情報から作ります。掲載情報は `/api/consult` とは別に読み、最大 30 分キャッシュするので、価格を変えてから文書に反映されるまで最大 30 分かかります。USDC が無効なとき、アダプタの設定が足りないとき、掲載情報や決済条件を確認できないとき、掲載の価格 (`usdc.priceUsd`) が USDC の決済条件の額と一致しないときは `404` を返します (読み取りに失敗したら 1 分は読み直しません。価格の不一致は `OpenAPI price does not match the USDC payment terms` をログに残します。OpenPay で USDC の価格を変えた直後は、掲載情報と決済条件の反映の時差で数分 404 になることがあります)。この取得に失敗しても、`/api/consult` には影響しません。必須の環境変数の不足は、ほかのルートと同じく起動時の設定エラーになります。
 
 1. `curl -i "https://<本番のホスト>/openapi.json"` が 200 を返すことを確認します。
 2. [x402scan の登録ページ](https://www.x402scan.com/resources/register)に `MY_RESOURCE_URL` を貼り、「This URL only」で登録します。Vercel のプレビュー URL は登録できません。
@@ -170,7 +172,7 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 |---|---|---|
 | `200` + 回答 + `X-PAYMENT-RESPONSE` (`PAYMENT-SIGNATURE` で払ったときは `PAYMENT-RESPONSE` も) | 決済できた | 請求済み |
 | `400 q_required` | 支払いのヘッダーはあるが `q` がない | なし |
-| `400 q_too_long` | JPYC で、`q` が長すぎて OpenPay の決済の本文の上限 (4096 byte) に収まらない (支払いそのものが大きすぎるときも)。OpenPay には何も送りません (英数字でおよそ 2400 文字、日本語でおよそ 260 文字まで。出品の内容で変わります) | なし |
+| `400 q_too_long` | 支払いのヘッダーがあり、`q` が上流の受け付ける長さを超える (coo-icp は UTF-8 で 4000 byte まで。日本語ならおよそ 1333 文字)。または JPYC で、`q` が長すぎて OpenPay の決済の本文の上限 (4096 byte) に収まらない (支払いそのものが大きすぎるときも。英数字でおよそ 2400 文字、日本語でおよそ 260 文字まで。出品の内容で変わります)。どちらも OpenPay には何も送りません。支払いなしの要求では `q` を見ません | なし |
 | `402` (`payment_required`) | 支払いのヘッダーがない。決済条件を返します | なし |
 | `402` (理由のコード) | 支払いが通らなかった、または決済を断られた。`error` は OpenPay の理由コード (`insufficient_funds` など)。コードの形でない値は `invalid_payment` / `payment_invalid` / `settlement_failed` に置き換えます | なし |
 | `402 invalid_payment_payload` | 支払いのヘッダーが、どの支払いかを見分けられない形 (支払い者・nonce / intentSalt・有効期限などが読めない)。OpenPay には何も送りません | なし |
@@ -178,7 +180,7 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 | `402 requirements_mismatch` | USDC の relay が、送った決済条件か rail (Base / Arc) が合わないとして断った。取り直した最新の条件を返します | なし |
 | `409 authorization_reserved` | 同じ支払いを、このサーバーがいま処理中か、もう決済まで進めた。`message` に「払い直さないで」と書きます。決済条件 (`accepts`) は付けません。**払い直さないでください** (最初の要求の結果を待つか、決済されていないと分かってから新しい支払いを) | 最初の要求しだい |
 | `405` | 支払いのヘッダーをつけた `HEAD`。何も動かしません (支払いなしの `HEAD` には 402 のヘッダーだけを返します) | なし |
-| `500 accepts_unavailable` | 出品を確認できない (未掲載・非公開・不一致・OpenPay の一時停止) | なし |
+| `500 accepts_unavailable` | 出品を確認できない (未掲載・非公開・不一致・OpenPay の一時停止)、またはアダプタの設定が足りない (OpenPay には何も聞きません) | なし |
 | `500 payment_verification_failed` / `payment_settlement_failed` | 検証済みの決済条件が受取先の設定と合わなくなった、または出品の決済条件から支払いを見分ける鍵を作れない (OpenPay には何も送りません)。または、USDC の relay が決済条件の不一致 (409) で断ったあと、新しい決済条件を取得・確認できなかった (relay が断っているので決済されていません) | なし |
 | `502 upstream_error` | 上流が失敗した、または 125 秒以内に答えなかった。決済しません | なし |
 | `503 payment_service_unavailable` | OpenPay が検証の結果を返せなかった (応答なし・429・5xx・リダイレクトなどその他の状態・200 でも本文が読めない)。上流も決済も動かしません。支払いの有効期限内なら、時間をおいて同じ支払いで再試行できます | なし |
@@ -193,7 +195,7 @@ JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わ�
 - USDC の Base: 支払い者から受取アドレスへの直接の入金を、ブロックエクスプローラーで確かめます。
 - USDC の Arc: 売上は受取アドレスの Gateway 残高にまとめて入ります (チェーン上の 1 件ずつの入金としては見えず、決済できたときの `transaction` も取引ハッシュではなく Circle Gateway の受付番号です)。Gateway 残高はアドレスごとの合計なので、ほかの購入・引き出し・反映の遅れと混ざり、**1 件の購入が決済されたかを残高から言い切る方法はいまのところありません** (残高は目安です)。
 
-OpenPay への呼び出しには上限時間があります (出品と USDC の決済条件の読み取りは 5 秒、verify は 35 秒、settle は 60 秒)。上流は 125 秒で打ち切ります。1 回の購入は長くてもおよそ 240 秒 (JPYC で決済の状態を問い合わせたときはおよそ 280 秒。要求を受けてから 270 秒を過ぎたら問い合わせを始めません) で、関数の上限 (`maxDuration`) は 300 秒です。
+OpenPay への呼び出しには上限時間があります (出品と USDC の決済条件の読み取りは 5 秒。同時の要求が待つ 1 回の取得は 6 秒で切り、待つあいだに決済条件が取り直しになったら、もう 1 回だけ読みます。verify は 35 秒、settle は 60 秒)。上流は 125 秒で打ち切ります。1 回の購入は長くてもおよそ 260 秒 (JPYC で決済の状態を問い合わせたときはおよそ 290 秒。要求を受けてから 270 秒を過ぎたら問い合わせを始めません) で、関数の上限 (`maxDuration`) は 300 秒です。
 
 ### 同じ支払いの二重処理を防ぐ仕組み (予約) と、その限界
 

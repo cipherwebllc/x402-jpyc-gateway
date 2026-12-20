@@ -7,6 +7,8 @@ export const attacker = '0x1111111111111111111111111111111111111111';
 // Polygon の JPYC と OpenPay の forwarder (本番と同じ値)。
 const forwarder = '0x0F4560a777415580F0680F8B56a79B0022C6B848';
 export const feeReceiver = `0x${'ee'.repeat(20)}`;
+// アダプタの設定 (テストでは上流を mock するので値は使わない。そろっていないと consult は 500 accepts_unavailable)。
+export const adapterEnv = { ADAPTER: 'coo-icp', COO_CANISTER_ID: 'test-canister-id', IC_IDENTITY_SEED: 'test-placeholder-seed' };
 export const buyer = `0x${'33'.repeat(20)}`;
 const SIGNATURE = `0x${'cd'.repeat(65)}`;
 // どの場面の時計よりも先 (2100-01-01)。支払いの有効期限そのものは専用のテストで確かめる。
