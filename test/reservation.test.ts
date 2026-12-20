@@ -15,9 +15,10 @@ import {
   READ_TIMEOUT_MS,
   RESERVATION_TOKEN_MAX_LENGTH,
   SETTLE_TIMEOUT_MS,
+  STATUS_TIMEOUT_MS,
   VERIFY_TIMEOUT_MS,
 } from '@/lib/openpay';
-import { UPSTREAM_DEADLINE_MS } from '@/lib/purchase';
+import { REQUEST_LIMIT_MS, STATUS_POLL_WINDOW_MS, UPSTREAM_DEADLINE_MS } from '@/lib/purchase';
 import { resetArcProblemLog, resetUsdcFaceCache } from '@/lib/usdcFace';
 
 import {
@@ -27,12 +28,15 @@ import {
 
 vi.mock('@/lib/adapters', () => ({ selectedAdapter: vi.fn() }));
 
-type Endpoint = 'discovery' | 'requirements' | 'facilitator verify' | 'facilitator settle' | 'relay verify' | 'relay settle';
+type Endpoint =
+  | 'discovery' | 'requirements' | 'facilitator verify' | 'facilitator settle' | 'facilitator status' | 'relay verify'
+  | 'relay settle';
 const ENDPOINT_BY_URL: Record<string, Endpoint> = {
   [`${OPENPAY}/api/discovery/${resourceId}`]: 'discovery',
   [`${OPENPAY}/api/x402/relay/requirements?resourceId=${resourceId}`]: 'requirements',
   [`${OPENPAY}/api/facilitator/verify`]: 'facilitator verify',
   [`${OPENPAY}/api/facilitator/settle`]: 'facilitator settle',
+  [`${OPENPAY}/api/facilitator/status`]: 'facilitator status',
   [`${OPENPAY}/api/x402/relay/verify`]: 'relay verify',
   [`${OPENPAY}/api/x402/relay/settle`]: 'relay settle',
 };
@@ -42,6 +46,7 @@ const DEFAULT_ANSWERS: Record<Endpoint, [unknown, number]> = {
   requirements: [usdcFaceWithArc(), 200],
   'facilitator verify': [{ isValid: true, reservationToken: TOKEN }, 200],
   'facilitator settle': [{ success: true, transaction: '0xjpyc' }, 200],
+  'facilitator status': [{ ok: true, state: 'indeterminate' }, 200],
   'relay verify': [{ isValid: true }, 200],
   'relay settle': [{ success: true, transaction: '0xusdc' }, 200],
 };
@@ -59,6 +64,14 @@ describe('authorization claims on GET /api/consult', () => {
   let warnings: string[];
 
   const postsTo = (endpoint: Endpoint) => posts.filter((post) => post.endpoint === endpoint);
+
+  /** Runs the request while moving the fake clock, so the waits between status checks pass. */
+  async function untilDone(pending: Promise<Response>): Promise<Response> {
+    let done = false;
+    pending.then(() => { done = true; }, () => { done = true; });
+    while (!done) await vi.advanceTimersByTimeAsync(1_000);
+    return pending;
+  }
 
   beforeEach(() => {
     resetClaims();
@@ -164,8 +177,10 @@ describe('authorization claims on GET /api/consult', () => {
     ];
 
     it.each(cases)('%s', async (_, arrange, status, after) => {
+      // A JPYC settle whose outcome is not known is followed by status checks, which wait between tries.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
       arrange();
-      expect((await GET(paid(jpyc(1)))).status).toBe(status);
+      expect((await untilDone(GET(paid(jpyc(1))))).status).toBe(status);
       answers = {};
 
       const again = await GET(paid(jpyc(1)));
@@ -420,6 +435,12 @@ describe('authorization claims on GET /api/consult', () => {
     const slowestMs = 2 * READ_TIMEOUT_MS + VERIFY_TIMEOUT_MS + relayRefetchMs + UPSTREAM_DEADLINE_MS +
       SETTLE_TIMEOUT_MS + relayRefetchMs;
     expect(slowestMs).toBeLessThan(maxDuration * 1000);
+    // JPYC: the slowest settle, then status checks that start within the window and stop at their own timeout.
+    const slowestJpycMs = 2 * READ_TIMEOUT_MS + VERIFY_TIMEOUT_MS + UPSTREAM_DEADLINE_MS + SETTLE_TIMEOUT_MS +
+      STATUS_POLL_WINDOW_MS + STATUS_TIMEOUT_MS;
+    expect(slowestJpycMs).toBeLessThan(maxDuration * 1000);
+    // However slow the steps before them, no status check starts so late that it runs past maxDuration.
+    expect(REQUEST_LIMIT_MS).toBeLessThan(maxDuration * 1000);
     // From the end of verify to the start of settle: the upstream deadline.
     expect(UPSTREAM_DEADLINE_MS).toBeLessThan(15 * 60_000);
     // The window a payment needs covers the upstream deadline.

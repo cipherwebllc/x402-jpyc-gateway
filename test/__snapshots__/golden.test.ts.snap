@@ -30563,6 +30563,425 @@ exports[`14. reading verify / settle answers > USDC Base v2: verify 413 with a n
 }
 `;
 
+exports[`15. JPYC status check after settle > 202 with a transaction, settled at the first check 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "hello",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/verify",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/settle",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/status",
+    },
+  ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle pending, settled per status check (jpyc)",
+    ],
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiIsIm5ldHdvcmsiOiJlaXAxNTU6MTM3IiwicGF5ZXIiOiIweDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMifQ==",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch facilitatorVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch facilitatorSettle",
+    "fetch facilitatorStatus",
+    "console.warn",
+  ],
+}
+`;
+
+exports[`15. JPYC status check after settle > 202 without a transaction, settled at the first check 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "hello",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/verify",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/settle",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/status",
+    },
+  ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle pending, settled per status check (jpyc)",
+    ],
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiIsIm5ldHdvcmsiOiJlaXAxNTU6MTM3IiwicGF5ZXIiOiIweDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMifQ==",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch facilitatorVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch facilitatorSettle",
+    "fetch facilitatorStatus",
+    "console.warn",
+  ],
+}
+`;
+
+exports[`15. JPYC status check after settle > no reservation token: no check 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "hello",
+      },
+    ],
+  ],
+  "consoleErrors": [
+    [
+      "[openpay-x402] settle pending, content not delivered (jpyc, HTTP 202)",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/verify",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/settle",
+    },
+  ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] verify ok without reservation token (jpyc)",
+    ],
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"error":"settlement_pending"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3JSZWFzb24iOiJwZW5kaW5nIiwidHJhbnNhY3Rpb24iOiIweDExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEifQ==",
+          ],
+        ],
+        "status": 502,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch facilitatorVerify",
+    "console.warn",
+    "selectedAdapter",
+    "adapter",
+    "fetch facilitatorSettle",
+    "console.error",
+  ],
+}
+`;
+
+exports[`15. JPYC status check after settle > settle 500, settled at the first check 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "hello",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/verify",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/settle",
+    },
+    {
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>,"reservationToken":"x402r1_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/facilitator/status",
+    },
+  ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle outcome unknown, settled per status check (jpyc)",
+    ],
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiIsIm5ldHdvcmsiOiJlaXAxNTU6MTM3IiwicGF5ZXIiOiIweDMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMifQ==",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch facilitatorVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch facilitatorSettle",
+    "fetch facilitatorStatus",
+    "console.warn",
+  ],
+}
+`;
+
 exports[`legend of the <<NAME>> placeholders used in the snapshots 1`] = `
 {
   "ARC_V2_ACCEPT": "{"scheme":"exact","network":"eip155:5042","amount":"1000000","asset":"0x3600000000000000000000000000000000000000","payTo":"0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","maxTimeoutSeconds":604900,"extra":{"name":"GatewayWalletBatched","version":"1","verifyingContract":"0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE"}}",

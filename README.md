@@ -182,12 +182,18 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 | `500 payment_verification_failed` / `payment_settlement_failed` | 検証済みの決済条件が受取先の設定と合わなくなった、または出品の決済条件から支払いを見分ける鍵を作れない (OpenPay には何も送りません)。または、USDC の relay が決済条件の不一致 (409) で断ったあと、新しい決済条件を取得・確認できなかった (relay が断っているので決済されていません) | なし |
 | `502 upstream_error` | 上流が失敗した、または 125 秒以内に答えなかった。決済しません | なし |
 | `503 payment_service_unavailable` | OpenPay が検証の結果を返せなかった (応答なし・429・5xx・リダイレクトなどその他の状態・200 でも本文が読めない)。上流も決済も動かしません。支払いの有効期限内なら、時間をおいて同じ支払いで再試行できます | なし |
-| `502 settlement_pending` | 決済が進行中 (OpenPay が 202 を返した)。**回答は返しません。** 決済される見込みなので、払い直さないでください。OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それを `X-PAYMENT-RESPONSE` (`PAYMENT-SIGNATURE` で払ったときは `PAYMENT-RESPONSE` も) に入れます。取引ハッシュは OpenPay が入れたときだけあり、空 (`null`) のこともあります | 請求されうる |
+| `502 settlement_pending` | OpenPay が 202 を返した。JPYC では、OpenPay が送った決済の確定を待ちきれなかったときのほか、同じ支払いがすでに使われていたときや、同じ支払いの決済が別に進んでいるときも 202 になります。**回答は返しません。** 請求されている (これから請求される) ことがあるので、払い直さないでください。OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それを `X-PAYMENT-RESPONSE` (`PAYMENT-SIGNATURE` で払ったときは `PAYMENT-RESPONSE` も) に入れます。取引ハッシュは OpenPay が入れたときだけあり、空 (`null`) のこともあります | 請求されうる |
 | `500 settlement_unknown` | 決済の結果が分からない (OpenPay の応答なし・5xx・リダイレクトなどその他の状態・200 でも本文が成功とも失敗とも読めない)。**回答は返しません。** | 分からない |
 
-最後の 2 つは、買い手が請求されたのに回答を受け取れないことがあります。ゲートウェイは回答を保存しないので、渡し直せません (共有ストアが必要で、未対応です)。この 2 つはサーバーログに `settle pending` / `settle outcome unknown` として残るので、OpenPay の管理画面の売上と突き合わせて、買い手に個別に対応してください。
+JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わせます (verify が予約の token を返した要求だけ)。OpenPay が「この要求の settle が送った取引で決済された」(`reservation: 'matched'`) と答えたら、`200` と回答を返します。領収ヘッダー (`X-PAYMENT-RESPONSE`) は `{ success: true, transaction, network, payer }` だけです (OpenPay の署名つき領収は付きません)。settle の終わりから 2・5・10 秒おいて最大 3 回聞き、確かめられなければ上の 2 つのどちらかを返します。そのぶん、応答が最大 50 秒ほど遅れます。
 
-OpenPay への呼び出しには上限時間があります (出品と USDC の決済条件の読み取りは 5 秒、verify は 35 秒、settle は 60 秒)。上流は 125 秒で打ち切ります。1 回の購入は長くてもおよそ 240 秒で、関数の上限 (`maxDuration`) は 300 秒です。
+最後の 2 つ (JPYC で状態を確かめられなかったときも含む) は、買い手が請求されたのに回答を受け取れないことがあります。ゲートウェイは回答を保存しないので、渡し直せません (共有ストアが必要で、未対応です)。この 2 つはサーバーログに `settle pending, content not delivered` / `settle outcome unknown, content not delivered` として残ります (時刻・rail・HTTP の状態だけで、支払いの中身・支払い者・取引ハッシュは残しません)。JPYC で状態を問い合わせたときは、その前に `status check did not confirm settlement (jpyc, <理由>)` も残ります。問い合わせで確かめて回答を渡せたときは、`settle pending, settled per status check (jpyc)` / `settle outcome unknown, settled per status check (jpyc)` が残ります (こちらは回答を渡し済みなので、対応は要りません)。買い手から問い合わせがあったら、次のように確かめて、個別に対応してください。買い手が取引ハッシュを持っているのは、JPYC の `502 settlement_pending` で OpenPay がその値を入れたときだけです (`X-PAYMENT-RESPONSE` の `transaction`)。`500 settlement_unknown` には領収ヘッダーが付かないので、支払い者のアドレスと時刻で探します。見つからないときも、すぐに「請求されていない」とは答えないでください (確定が遅れていることや、探し方が合っていないことがあります)。
+
+- JPYC (Polygon): OpenPay の forwarder コントラクトを通るので、受取アドレスへの入金の送り手は支払い者ではなく forwarder です。取引ハッシュがあればその取引を、なければ支払い者からその時刻に forwarder へ JPYC が送られた取引を開き、同じ取引の中に受取アドレスへの送金 (と forwarder の `Settled` イベント) があるかを見ます。
+- USDC の Base: 支払い者から受取アドレスへの直接の入金を、ブロックエクスプローラーで確かめます。
+- USDC の Arc: 売上は受取アドレスの Gateway 残高にまとめて入ります (チェーン上の 1 件ずつの入金としては見えず、決済できたときの `transaction` も取引ハッシュではなく Circle Gateway の受付番号です)。Gateway 残高はアドレスごとの合計なので、ほかの購入・引き出し・反映の遅れと混ざり、**1 件の購入が決済されたかを残高から言い切る方法はいまのところありません** (残高は目安です)。
+
+OpenPay への呼び出しには上限時間があります (出品と USDC の決済条件の読み取りは 5 秒、verify は 35 秒、settle は 60 秒)。上流は 125 秒で打ち切ります。1 回の購入は長くてもおよそ 240 秒 (JPYC で決済の状態を問い合わせたときはおよそ 280 秒。要求を受けてから 270 秒を過ぎたら問い合わせを始めません) で、関数の上限 (`maxDuration`) は 300 秒です。
 
 ### 同じ支払いの二重処理を防ぐ仕組み (予約) と、その限界
 
@@ -200,8 +206,8 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 
 この仕組みで**守れないこと**:
 
-- 予約はサーバーの 1 つのプロセスの中だけで効きます。Vercel の別のインスタンスに届いた同じ支払いは止められず、上流がもう一度動きます (共有ストアが必要で、未対応です)。JPYC は OpenPay の facilitator が支払いを最初に verify した URL に結びつけるので、facilitator が verify のときにその記録を残せたかぎり、別の `q` で使い回されても決済されず、回答も返しません (記録は OpenPay 側の KV の調子しだいで、残せなかったときはこの照合が効きません)。同じ URL (同じ `q`) で使い回されると上流は 2 回動きますが、OpenPay は 2 回目の決済を「進行中」(202) として扱うので、回答を渡すのは 1 回です (2 回目は `502 settlement_pending`。支払いのヘッダーは他人に渡さないでください)。USDC の Base には relay 側の同じ仕組みがありません (Arc は relay が 15 分間、同じ支払いを止めます)。
-- JPYC の facilitator が verify で返す予約の token は settle に渡しますが、いまの OpenPay ではどの結果も変えません (渡しても渡さなくても同じです)。OpenPay が token を必須にしたときのための準備です。token が返らなかったときはサーバーログに `verify ok without reservation token (jpyc)` と残ります。
+- 予約はサーバーの 1 つのプロセスの中だけで効きます。Vercel の別のインスタンスに届いた同じ支払いは止められず、上流がもう一度動きます (共有ストアが必要で、未対応です)。JPYC は OpenPay の facilitator が支払いを最初に verify した URL に結びつけるので、facilitator が verify のときにその記録を残して読めたかぎり、別の `q` で使い回されると verify で断られ、上流も動かず、決済もされません (記録は OpenPay 側の KV の調子しだいで、残せなかった・読めなかったときはこの照合が効かず、上流が動きます)。同じ URL (同じ `q`) で使い回されると上流は 2 回動きますが、OpenPay は 2 回目の決済を「進行中」(202) として扱うので、回答を渡すのは 1 回です (2 回目は `502 settlement_pending`。支払いのヘッダーは他人に渡さないでください)。USDC の Base には relay 側の同じ仕組みがありません (Arc は relay が 15 分間、同じ支払いを止めます)。
+- JPYC の facilitator が verify で返す予約の token は settle に渡し、settle が進行中・不明のときの状態の問い合わせにも使います。OpenPay は、この token の settle が送った取引で決済されたときだけ `matched` と答えるので、同じ支払いを別のインスタンスに送っても、回答が渡るのは 1 回までです。token を受け取れなかった要求 (同じ支払いの 2 回目など) は問い合わせません。token が返らなかったときはサーバーログに `verify ok without reservation token (jpyc)` と残ります。
 - JPYC で払い直さずに再試行するときは、同じ URL (同じ `q`) で送ってください。facilitator は最初に verify した URL に支払いを結びつけます。
 - 資金のあるウォレットが新しい署名を作り続ければ、上流を失敗させたまま何度でも呼べます (予約は同じ署名の使い回ししか止めません)。これを抑えられるのは、Vercel の WAF のレート制限だけです。
 

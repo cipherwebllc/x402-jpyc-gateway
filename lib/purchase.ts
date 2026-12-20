@@ -1,6 +1,7 @@
 // GET / HEAD /api/consult の本体。決済条件を読み、どの rail で払うかを決め (choosePayment)、
 // 支払いを予約して (claims.ts)、verify → 上流 → settle を 1 本の手順で動かす。上流が失敗したら settle しない。
-// OpenPay の応答は openpay.ts の verifyOutcome / settleOutcome で読み分ける。
+// OpenPay の応答は openpay.ts の verifyOutcome / settleOutcome で読み分ける。JPYC の settle が進行中・不明のときは、
+// この要求が予約の token を持っていれば OpenPay に決済の状態を問い合わせる (confirmSettlement)。
 
 import { selectedAdapter } from './adapters';
 import {
@@ -22,8 +23,11 @@ import {
   encodePaymentResponse,
   facilitatorSettleBodyFits,
   reservationTokenOf,
+  settlementStatus,
   settleOutcome,
   settlePayment,
+  STATUS_TIMEOUT_MS,
+  statusOutcome,
   verifyOutcome,
   verifyPayment,
   type OpenPayReply,
@@ -121,6 +125,16 @@ type PurchaseRail = {
   invalidFallback: 'invalid_payment' | 'payment_invalid';
   // 決済の結果 (settle の本文) を買い手に渡すヘッダー。
   receiptHeaders(receipt: Record<string, unknown>): Record<string, string>;
+  // settle が進行中・不明だったときに、OpenPay に決済の状態を問い合わせる手段。この要求が予約の token を
+  // 受け取っていなければ null (USDC は relay に問い合わせ口がないので、いつも null)。
+  statusCheck(): StatusCheck | null;
+};
+
+type StatusCheck = {
+  // 状態を問い合わせる (読むだけ)。pin が合わなければ、何も送らずにその場で throw する。
+  ask(): Promise<OpenPayReply>;
+  // 問い合わせで決済を確かめたときに買い手に渡す領収。OpenPay の署名つき領収 (receipt) は持っていないので作らない。
+  receipt(transaction: string): Record<string, unknown>;
 };
 
 type Prepared = { kind: 'reply'; response: Response } | { kind: 'rail'; rail: PurchaseRail };
@@ -141,6 +155,9 @@ function prepareJpyc(
   if (!facilitatorSettleBodyFits(payload, accept)) {
     return { kind: 'reply', response: jsonResponse(400, { error: 'q_too_long' }) };
   }
+  // 鍵を作れた支払いなので、network は eip155:<数字>、from はアドレスの形 (claims.ts で確かめ済み)。
+  // 領収には署名どおりの文字を書く。
+  const signed = payload as { network: string; payload: { authorization: { from: string } } };
 
   let reservationToken: string | undefined;
   const rail: PurchaseRail = {
@@ -148,8 +165,8 @@ function prepareJpyc(
     claim,
     verify: () => verifyPayment(payload, accept),
     verified: (reply) => {
-      // token は今の facilitator ではどの結果も変えない (渡しても渡さなくても同じ)。facilitator が token を
-      // 必須にしたときのために渡しておき、返らなかったことを記録する。
+      // token は settle に渡し、settle が進行中・不明のときの状態の問い合わせにも使う (token のない要求は問い合わせず、
+      // 回答を渡せない)。返らなかったことを記録する。
       const token = reservationTokenOf(reply);
       if (token.kind === 'token') reservationToken = token.token;
       else if (token.kind === 'absent') console.warn('[openpay-x402] verify ok without reservation token (jpyc)');
@@ -158,6 +175,22 @@ function prepareJpyc(
     settle: () => settlePayment(payload, accept, reservationToken),
     invalidFallback: 'invalid_payment',
     receiptHeaders: (receipt) => ({ 'X-PAYMENT-RESPONSE': encodePaymentResponse(receipt) }),
+    statusCheck: () => {
+      // 問い合わせは、この要求の verify が OpenPay の予約の token を受け取った (settle にも付けた) ときだけ。
+      // OpenPay は token を付けた問い合わせにだけ、この token の settle が送った取引で決済されたか (matched) を答える。
+      // token のない要求 (同じ支払いの 2 本目など) は、決済が自分のものか確かめられないので問い合わせない。
+      if (reservationToken === undefined) return null;
+      const token = reservationToken;
+      return {
+        ask: () => settlementStatus(payload, accept, token),
+        receipt: (transaction) => ({
+          success: true,
+          transaction,
+          network: signed.network,
+          payer: signed.payload.authorization.from,
+        }),
+      };
+    },
   };
   return { kind: 'rail', rail };
 }
@@ -192,6 +225,7 @@ function prepareUsdc(
           ...(isV2 ? { 'PAYMENT-RESPONSE': paymentResponse } : {}),
         };
       },
+      statusCheck: () => null,
     },
   };
 }
@@ -243,6 +277,55 @@ async function runUpstream(q: string): Promise<Upstream> {
   }
 }
 
+// settle が進行中・不明だったときに、OpenPay に決済の状態を問い合わせる間合い。各回の前にこれだけ待つ
+// (Polygon のブロックは数秒なので、最初は短く)。
+export const STATUS_POLL_DELAYS_MS = [2_000, 5_000, 10_000] as const;
+// 問い合わせを始めてよいのは、settle が終わってからこの時間のうちで、かつ要求を受けてから STATUS_POLL_CUTOFF_MS の
+// うちだけ。1 回の問い合わせは STATUS_TIMEOUT_MS (20 秒) で打ち切るので、要求は 290 秒以内に終わる (maxDuration 300)。
+export const STATUS_POLL_WINDOW_MS = 30_000;
+export const STATUS_POLL_CUTOFF_MS = 270_000;
+export const REQUEST_LIMIT_MS = STATUS_POLL_CUTOFF_MS + STATUS_TIMEOUT_MS;
+
+type Confirmation = { kind: 'settled'; transaction: string } | { kind: 'unconfirmed'; reason: string };
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 経過時間は単調な時計 (performance.now) で測る。待つ前と、待ったあと送る直前の両方で、打ち切りを確かめる。
+// 確定と読めるのは statusOutcome が settled (matched) のときだけ。unused・unmatched を含め、それ以外は
+// 「確かめられなかった」で、請求がなかったとは言わない。unmatched は OpenPay の KV や RPC の一時的な失敗でもなるので、
+// 聞き直す (429 と 4xx では止める)。理由は記録に書く固定の言葉。
+async function confirmSettlement(check: StatusCheck, startedAt: number, settleEndedAt: number): Promise<Confirmation> {
+  const lastStart = Math.min(settleEndedAt + STATUS_POLL_WINDOW_MS, startedAt + STATUS_POLL_CUTOFF_MS);
+  let reason = 'not sent';
+  for (const delay of STATUS_POLL_DELAYS_MS) {
+    if (performance.now() + delay > lastStart) break;
+    await sleep(delay);
+    if (performance.now() > lastStart) break;
+    let reply: OpenPayReply;
+    try {
+      reply = await check.ask();
+    } catch {
+      // pin が合わず、何も送らなかった (settle を送ったときは合っていたので、起きない想定)。
+      return { kind: 'unconfirmed', reason: 'not sent' };
+    }
+    const outcome = statusOutcome(reply);
+    if (outcome.kind === 'settled') return outcome;
+    if (outcome.kind === 'rate_limited') return { kind: 'unconfirmed', reason: 'rate limited' };
+    if (outcome.kind === 'refused') return { kind: 'unconfirmed', reason: 'refused' };
+    reason = outcome.kind === 'not_settled' ? outcome.state : 'no answer';
+  }
+  return { kind: 'unconfirmed', reason };
+}
+
+function delivered(body: string, receiptHeaders: Record<string, string>): Response {
+  return new Response(body, {
+    status: 200,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...receiptHeaders },
+  });
+}
+
 // 要求が終わったときに予約をどうするか。settle を送る前に終われば外す (請求していないので、同じ支払いで出直せる)。
 // settle を送ったら、結果にかかわらず残す。上流が時間切れのときは、上流の呼び出しが終わってから外す
 // (先に外すと、同じ支払いで上流が同時に 2 回動きうる)。
@@ -250,6 +333,8 @@ type Retention = { then: 'release' | 'retain' | 'release_when_upstream_ends' };
 
 // 失敗の 402 は rail によらず、支払える全 rail の決済条件で返す。
 export async function consult(request: Request): Promise<Response> {
+  // 状態の問い合わせの打ち切り (STATUS_POLL_CUTOFF_MS) は、ここから測る。
+  const startedAt = performance.now();
   const paymentHeader = request.headers.get('X-PAYMENT');
   const paymentSignatureHeader = request.headers.get('PAYMENT-SIGNATURE');
   // 402 ゲートと掲載値の鮮度 (5 分 / 30 分) は必ずこの 1 変数から決める。
@@ -308,7 +393,7 @@ export async function consult(request: Request): Promise<Response> {
 
   const retention: Retention = { then: 'release' };
   try {
-    return await sell(rail, claimed.claim, retention, q, accepts, usdc);
+    return await sell(rail, claimed.claim, retention, q, accepts, usdc, startedAt);
   } finally {
     if (retention.then === 'release') releaseAuthorization(claimed.claim);
     else if (retention.then === 'retain') retainAuthorization(claimed.claim);
@@ -323,6 +408,7 @@ async function sell(
   q: string,
   accepts: PaymentRequirements[],
   usdc: UsdcFace | null,
+  startedAt: number,
 ): Promise<Response> {
   let verifyReply: OpenPayReply | Response;
   try {
@@ -378,32 +464,36 @@ async function sell(
     return jsonResponse(500, { error: 'payment_settlement_failed' });
   }
   if (settleReply instanceof Response) return settleReply;
+  const settleEndedAt = performance.now();
   const settlement = settleOutcome(settleReply);
-  switch (settlement.kind) {
-    case 'settled':
-      return new Response(upstream.body, {
-        status: 200,
-        headers: {
-          'content-type': 'application/json',
-          'cache-control': 'no-store',
-          ...rail.receiptHeaders(settlement.receipt),
-        },
-      });
-    case 'rejected':
-      return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
-    case 'pending':
-      // 決済される見込みなので 402 にしない (402 は「もう一度払って」の意味になり、二重払いを招く)。
-      logFailure('settle pending, content not delivered', rail, settleReply);
-      return jsonResponse(
-        502,
-        { error: 'settlement_pending' },
-        settlement.receipt ? rail.receiptHeaders(settlement.receipt) : {},
-      );
-    case 'unknown':
-      // 決済されたかどうかが分からない。「失敗」とは言わず、払い直しも求めない。
-      logFailure('settle outcome unknown, content not delivered', rail, settleReply);
-      return jsonResponse(500, { error: 'settlement_unknown' });
+  if (settlement.kind === 'settled') return delivered(upstream.body, rail.receiptHeaders(settlement.receipt));
+  if (settlement.kind === 'rejected') return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
+
+  // 進行中か不明。この要求が予約の token を持っていれば OpenPay に状態を問い合わせ、この token の settle が送った
+  // 取引で決済が確定していれば (matched) 回答を渡す。確かめられなければ今までどおり (402 にはしない)。予約は
+  // settle を送ったので、どちらでも残す。
+  const what = settlement.kind === 'pending' ? 'settle pending' : 'settle outcome unknown';
+  const check = rail.statusCheck();
+  if (check) {
+    const confirmation = await confirmSettlement(check, startedAt, settleEndedAt);
+    if (confirmation.kind === 'settled') {
+      console.warn(`[openpay-x402] ${what}, settled per status check (${rail.name})`);
+      return delivered(upstream.body, rail.receiptHeaders(check.receipt(confirmation.transaction)));
+    }
+    console.warn(`[openpay-x402] status check did not confirm settlement (${rail.name}, ${confirmation.reason})`);
   }
+  if (settlement.kind === 'pending') {
+    // 請求済みか、これから請求されることがあるので 402 にしない (402 は「もう一度払って」の意味になり、二重払いを招く)。
+    logFailure(`${what}, content not delivered`, rail, settleReply);
+    return jsonResponse(
+      502,
+      { error: 'settlement_pending' },
+      settlement.receipt ? rail.receiptHeaders(settlement.receipt) : {},
+    );
+  }
+  // 決済されたかどうかが分からない。「失敗」とは言わず、払い直しも求めない。
+  logFailure(`${what}, content not delivered`, rail, settleReply);
+  return jsonResponse(500, { error: 'settlement_unknown' });
 }
 
 // HEAD は本文を返せないので、何も売らない。支払いのヘッダーがなければ GET と同じ 402 (ヘッダーだけ) を返し、
