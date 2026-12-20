@@ -6,3 +6,7 @@ out/
 .env*
 !.env.example
 .claude/
+
+# Next.js が作り直すファイル (next dev / build / typegen)。Next 16 の文書どおり追跡しない。
+next-env.d.ts
+.DS_Store
