@@ -1,6 +1,6 @@
 // Seller-owned trust anchors and validation, matching openpay-x402-sdk 0.10.0.
 import { decodePaymentHeader } from './paymentHeader';
-import type { CatalogItem, SellerConfig, UsdcFace } from './types';
+import type { CatalogItem, PaymentRequirements, SellerConfig, UsdcFace } from './types';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -40,6 +40,20 @@ const ARC_USDC = '0x3600000000000000000000000000000000000000';
 const ARC_MIN_TIMEOUT_SECONDS = 3 * 24 * 60 * 60;
 export const ARC_MAX_TIMEOUT_SECONDS = 8 * 24 * 60 * 60;
 
+// JPYC の決済条件の pin (openpay-x402-sdk の guards.mjs と同じ値)。OpenPay が forwarder を公開しているチェーンだけを売る。
+// asset はどのチェーンでも JPYC v3。
+const JPYC_ASSET = '0xe7c3d8c9a439fede00d2600032d5db0be71c3c29';
+const JPYC_FORWARDER_BY_NETWORK = new Map([
+  ['eip155:137', '0x0f4560a777415580f0680f8b56a79b0022c6b848'],
+  ['eip155:80002', '0x752b7aad0089286eb7b553d84d05233d80c9fcb4'],
+]);
+// USDC の v1 の network ごとの asset (OpenPay の relay と同じ値)。
+const USDC_BY_V1_NETWORK = new Map([
+  ['base', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],
+  ['base-sepolia', '0x036cbd53842c5426634e7929541ec2318f3dcf7e'],
+]);
+const POSITIVE_DECIMAL = /^[1-9][0-9]*$/;
+
 const BURN_RECIPIENTS = new Set([
   '0x0000000000000000000000000000000000000000',
   '0x000000000000000000000000000000000000dead',
@@ -51,6 +65,11 @@ class SellerRequirementsError extends Error {}
 export function rejectSellerRequirements(reason: string): never {
   // Only caller-defined reasons: never log remote bodies, wallets, URLs, or payment data.
   console.error(`[openpay-x402] ${reason}`);
+  throw new SellerRequirementsError(`OpenPay seller gate: ${reason}`);
+}
+
+/** rejectSellerRequirements と同じ例外を、記録せずに投げる (理由はもう記録した)。 */
+export function rethrowSellerRequirements(reason: string): never {
   throw new SellerRequirementsError(`OpenPay seller gate: ${reason}`);
 }
 
@@ -101,16 +120,60 @@ export function sellerConfig(): SellerConfig {
   };
 }
 
-export function validateJpycRequirements(value: unknown, expectedRecipient: string): void {
+// 知らないチェーンの accept を落としたことを、プロセスごとに 1 回だけ記録する。
+let loggedUnsupportedJpycNetwork = false;
+
+export function resetJpycNetworkLog(): void {
+  loggedUnsupportedJpycNetwork = false;
+}
+
+/**
+ * JPYC の 1 つの accept を確かめる。受取先が違う・pin の表にあるチェーンで forwarder・asset・金額などが違うときは
+ * throw する。受取先は合っていて、チェーンが表にないときは 'unsupported_network' (呼び出し側が落とす)。
+ */
+function checkJpycAccept(value: unknown, expectedRecipient: string): 'ok' | 'unsupported_network' {
   const accept = record(value);
   const split = record(record(accept?.extra)?.openpay);
+  // 偽の受取先は、チェーンによらず止める。
   if (address(split?.merchant) !== address(expectedRecipient)) {
     rejectSellerRequirements('JPYC recipient mismatch');
   }
-  if (split?.mode !== 'forwarder-split' || !address(split.forwarder) ||
-      address(accept?.payTo) !== address(split.forwarder)) {
+  const forwarder = typeof accept?.network === 'string'
+    ? JPYC_FORWARDER_BY_NETWORK.get(accept.network) : undefined;
+  if (forwarder === undefined) return 'unsupported_network';
+  if (split?.mode !== 'forwarder-split' || address(split.forwarder) !== forwarder ||
+      address(accept?.payTo) !== forwarder) {
     rejectSellerRequirements('JPYC forwarder mismatch');
   }
+  if (address(accept?.asset) !== JPYC_ASSET) rejectSellerRequirements('JPYC asset mismatch');
+  if (accept?.scheme !== 'exact') rejectSellerRequirements('JPYC scheme mismatch');
+  const total = accept?.maxAmountRequired;
+  const { merchantValue, feeValue } = split;
+  if (typeof total !== 'string' || typeof merchantValue !== 'string' || typeof feeValue !== 'string' ||
+      ![total, merchantValue, feeValue].every((value) => POSITIVE_DECIMAL.test(value)) ||
+      BigInt(total) !== BigInt(merchantValue) + BigInt(feeValue)) {
+    rejectSellerRequirements('JPYC amount mismatch');
+  }
+  const feeReceiver = address(split.feeReceiver);
+  if (!feeReceiver || BURN_RECIPIENTS.has(feeReceiver)) rejectSellerRequirements('JPYC fee receiver invalid');
+  return 'ok';
+}
+
+/** facilitator に送る直前の確かめ。表にないチェーンの accept もここでは throw する (落としたあとの accept しか来ない)。 */
+export function validateJpycRequirements(value: unknown, expectedRecipient: string): void {
+  if (checkJpycAccept(value, expectedRecipient) !== 'ok') {
+    rejectSellerRequirements('JPYC network unsupported');
+  }
+}
+
+/** 出品の accepts のうち、pin の表にあるチェーンのもの (確かめたあと)。知らないチェーンのものは落とす。 */
+export function supportedJpycAccepts(item: CatalogItem, config: SellerConfig): PaymentRequirements[] {
+  const supported = item.accepts.filter((accept) => checkJpycAccept(accept, config.expectedRecipient) === 'ok');
+  if (supported.length < item.accepts.length && !loggedUnsupportedJpycNetwork) {
+    loggedUnsupportedJpycNetwork = true;
+    console.error('[openpay-x402] JPYC accept on an unsupported network dropped');
+  }
+  return supported;
 }
 
 export function validateJpycListing(value: unknown, config: SellerConfig): asserts value is CatalogItem {
@@ -121,8 +184,8 @@ export function validateJpycListing(value: unknown, config: SellerConfig): asser
   if (!Array.isArray(item.accepts) || item.accepts.length === 0) {
     rejectSellerRequirements('resource has no payment requirements');
   }
-  for (const accept of item.accepts) {
-    validateJpycRequirements(accept, config.expectedRecipient);
+  if (supportedJpycAccepts(item as CatalogItem, config).length === 0) {
+    rejectSellerRequirements('resource has no payment requirements on a supported network');
   }
 }
 
@@ -157,6 +220,20 @@ export function validateUsdcFace(value: unknown, config: SellerConfig): asserts 
       rejectSellerRequirements('USDC requirements mismatch');
     }
   }
+  // ここから下は C3 で足した pin。上の照合 (v1 と v2・header の一致) を通ったあとに、v1 の値そのものを確かめる。
+  if (v1.scheme !== 'exact') rejectSellerRequirements('USDC scheme mismatch');
+  if (address(v1.asset) !== USDC_BY_V1_NETWORK.get(String(v1.network))) {
+    rejectSellerRequirements('USDC asset mismatch');
+  }
+  if (typeof v1.maxAmountRequired !== 'string' || !POSITIVE_DECIMAL.test(v1.maxAmountRequired)) {
+    rejectSellerRequirements('USDC amount invalid');
+  }
+  const timeout = v1.maxTimeoutSeconds;
+  if (typeof timeout !== 'number' || !Number.isSafeInteger(timeout) || timeout <= 0 ||
+      accepts.slice(1).some((accept) => accept?.maxTimeoutSeconds !== timeout)) {
+    rejectSellerRequirements('USDC payment timeout mismatch');
+  }
+  if (required.x402Version !== 2) rejectSellerRequirements('USDC header version mismatch');
 }
 
 /**

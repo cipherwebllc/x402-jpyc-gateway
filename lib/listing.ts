@@ -3,79 +3,63 @@
 // (金銭フィールドはカタログ掲載値のまま — 改ざん検知と両立させるため)。
 
 import { OPENPAY_ORIGIN, READ_TIMEOUT_MS, termsMaxAgeMs } from './openpay';
-import { rejectSellerRequirements, sellerConfig, validateJpycListing } from './sellerPins';
+import {
+  rejectSellerRequirements,
+  rethrowSellerRequirements,
+  sellerConfig,
+  supportedJpycAccepts,
+  validateJpycListing,
+} from './sellerPins';
+import { TermsCache, type TermsRead } from './termsCache';
 import type { CatalogItem, PaymentRequirements } from './types';
 
-let acceptsCache: CatalogItem | null = null;
-let acceptsCachedAt = 0;
-// 並行する discovery 取得は「後から開始した取得」の結果だけを反映する (完了順は問わない)。
-let listingFetchSeq = 0;
-let listingAppliedSeq = 0;
-
-export function resetAcceptsCache(): void {
-  acceptsCache = null;
-  acceptsCachedAt = 0;
-  listingAppliedSeq = listingFetchSeq;
-}
-
-async function listingAccepts(maxAgeMs: number): Promise<PaymentRequirements[]> {
-  const config = sellerConfig();
-  // ヒットで acceptsCachedAt を更新してはならない。支払いリクエストの 5 分判定は取得時刻が基準。
-  if (acceptsCache?.id === config.resourceId && Date.now() - acceptsCachedAt < maxAgeMs) {
-    validateJpycListing(acceptsCache, config);
-    return acceptsCache.accepts;
-  }
-  const seq = ++listingFetchSeq;
-  const startedAt = Date.now();
+async function readListing(resourceId: string): Promise<TermsRead> {
   let res: Response;
   try {
-    res = await fetch(OPENPAY_ORIGIN + '/api/discovery/' + encodeURIComponent(config.resourceId), {
+    res = await fetch(OPENPAY_ORIGIN + '/api/discovery/' + encodeURIComponent(resourceId), {
       cache: 'no-store',
       signal: AbortSignal.timeout(READ_TIMEOUT_MS),
     });
   } catch {
-    rejectSellerRequirements('OpenPay temporarily unavailable (discovery request failed)');
+    return { kind: 'unavailable', reason: 'OpenPay temporarily unavailable (discovery request failed)' };
   }
-  if (res.status === 404) {
-    // 出品が消えた確定シグナル。購入できない出品の 402 をキャッシュから出し続けない。
-    if (seq > listingAppliedSeq) {
-      listingAppliedSeq = seq;
-      if (acceptsCache?.id === config.resourceId) {
-        acceptsCache = null;
-        acceptsCachedAt = 0;
-      }
-    }
-    rejectSellerRequirements('OpenPay listing not found or not public (HTTP 404)');
-  }
-  if (res.status >= 500) {
-    rejectSellerRequirements(`OpenPay temporarily unavailable (HTTP ${res.status})`);
-  }
-  if (!res.ok) {
-    rejectSellerRequirements(`OpenPay discovery request failed (HTTP ${res.status})`);
-  }
-  let mine: unknown;
+  // 404 は出品が消えた確かな知らせ。購入できない出品の 402 をキャッシュから出し続けない。
+  if (res.status === 404) return { kind: 'gone', reason: 'OpenPay listing not found or not public (HTTP 404)' };
+  if (res.status >= 500) return { kind: 'unavailable', reason: `OpenPay temporarily unavailable (HTTP ${res.status})` };
+  if (!res.ok) return { kind: 'unavailable', reason: `OpenPay discovery request failed (HTTP ${res.status})` };
   try {
-    mine = await res.json();
+    return { kind: 'ok', value: await res.json() };
   } catch {
-    rejectSellerRequirements('invalid discovery response');
+    return { kind: 'unavailable', reason: 'invalid discovery response' };
   }
-  validateJpycListing(mine, config);
+}
+
+// 検証済みの掲載値だけをキャッシュする (支払いあり 5 分 / なし 30 分で使う)。
+const listingCache = new TermsCache<CatalogItem>({
+  read: readListing,
+  timedOut: 'OpenPay temporarily unavailable (discovery request timed out)',
+});
+
+export function resetAcceptsCache(): void {
+  listingCache.reset();
+}
+
+async function listingAccepts(maxAgeMs: number): Promise<PaymentRequirements[]> {
+  const config = sellerConfig();
+  const result = await listingCache.get(config.resourceId, maxAgeMs, (value) => {
+    validateJpycListing(value, config);
+    return value;
+  });
+  if (result.kind === 'rejected') throw result.error;
+  // 取れなかった理由は、取得のときに 1 回だけ記録した。
+  if (result.kind !== 'ok') rethrowSellerRequirements(result.reason);
+  // キャッシュのヒットでも、待っていた取得の結果でも、要求ごとに pin を確かめ直す。
+  validateJpycListing(result.value, config);
   // 掲載値の年齢は取得の開始時刻から数える。応答が遅れた分だけ新しく見せない。
-  if (Date.now() - startedAt >= maxAgeMs) {
+  if (Date.now() - result.startedAt >= maxAgeMs) {
     rejectSellerRequirements('OpenPay discovery response too old');
   }
-  if (seq > listingAppliedSeq) {
-    listingAppliedSeq = seq;
-    acceptsCache = mine; // 検証済みの掲載値のみをキャッシュ (支払いあり 5 分 / なし 30 分で使う)
-    acceptsCachedAt = startedAt;
-    return mine.accepts;
-  }
-  // 後から開始した取得の結果が先に反映済み。古い応答ではなくそちらに従う。
-  if (acceptsCache?.id === config.resourceId && Date.now() - acceptsCachedAt < maxAgeMs) {
-    validateJpycListing(acceptsCache, config);
-    return acceptsCache.accepts;
-  }
-  rejectSellerRequirements('OpenPay listing superseded by a newer discovery result');
+  return supportedJpycAccepts(result.value, config);
 }
 
 // resource だけをリクエスト URL (クエリ込み) に差し替えた accepts を返す。

@@ -2084,7 +2084,11 @@ exports[`2. terms failures > listing with empty accepts 1`] = `
 exports[`2. terms failures > requirements 404 (JPYC-only 402) 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -2129,6 +2133,7 @@ exports[`2. terms failures > requirements 404 (JPYC-only 402) 1`] = `
     "▶ request",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
   ],
 }
 `;
@@ -2136,7 +2141,11 @@ exports[`2. terms failures > requirements 404 (JPYC-only 402) 1`] = `
 exports[`2. terms failures > requirements 500 (JPYC-only 402) 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements unavailable (HTTP 500)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -2181,6 +2190,7 @@ exports[`2. terms failures > requirements 500 (JPYC-only 402) 1`] = `
     "▶ request",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
   ],
 }
 `;
@@ -2245,7 +2255,11 @@ exports[`2. terms failures > requirements JSON null 1`] = `
 exports[`2. terms failures > requirements fetch throws (JPYC-only 402) 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements unavailable (request failed)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -2290,6 +2304,7 @@ exports[`2. terms failures > requirements fetch throws (JPYC-only 402) 1`] = `
     "▶ request",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
   ],
 }
 `;
@@ -2297,7 +2312,11 @@ exports[`2. terms failures > requirements fetch throws (JPYC-only 402) 1`] = `
 exports[`2. terms failures > requirements non-JSON body (JPYC-only 402) 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] invalid USDC requirements response",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -2342,6 +2361,7 @@ exports[`2. terms failures > requirements non-JSON body (JPYC-only 402) 1`] = `
     "▶ request",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
   ],
 }
 `;
@@ -6612,6 +6632,9 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
   ],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -6701,6 +6724,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -7293,6 +7317,9 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay verify 409, requir
   "adapterCalls": [],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -7366,6 +7393,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay verify 409, requir
     "fetch requirements",
     "fetch relayVerify",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -8178,6 +8206,9 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
   ],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -8267,6 +8298,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -8859,6 +8891,9 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay verify 409, requi
   "adapterCalls": [],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -8932,6 +8967,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay verify 409, requi
     "fetch requirements",
     "fetch relayVerify",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -9740,6 +9776,9 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
   ],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -9829,6 +9868,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -10421,6 +10461,9 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay verify 409, requi
   "adapterCalls": [],
   "consoleErrors": [
     [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
       "[openpay-x402] OpenPay USDC requirements unavailable",
     ],
   ],
@@ -10494,6 +10537,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay verify 409, requi
     "fetch requirements",
     "fetch relayVerify",
     "fetch requirements",
+    "console.error",
     "console.error",
   ],
 }
@@ -20310,7 +20354,14 @@ exports[`8. cache tiers > repriced listing: unpaid keeps the cached terms, paid 
 exports[`8. cache tiers > requirements 404 after a cached face drops it 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+    [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -20429,8 +20480,10 @@ exports[`8. cache tiers > requirements 404 after a cached face drops it 1`] = `
     "▶ paid at 10:00 (404)",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
     "▶ unpaid at 11:00",
     "fetch requirements",
+    "console.error",
   ],
 }
 `;
@@ -20438,7 +20491,11 @@ exports[`8. cache tiers > requirements 404 after a cached face drops it 1`] = `
 exports[`8. cache tiers > requirements 503 after a cached face keeps it for unpaid requests 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements unavailable (HTTP 503)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -20553,6 +20610,7 @@ exports[`8. cache tiers > requirements 503 after a cached face keeps it for unpa
     "▶ paid at 10:00 (503)",
     "fetch discovery",
     "fetch requirements",
+    "console.error",
     "▶ unpaid at 11:00",
   ],
 }
@@ -21309,7 +21367,139 @@ exports[`8. cache tiers > unpaid, then USDC v2 paid after 4 minutes (cached) and
 }
 `;
 
-exports[`9. interleaved fetches > a relay 409 reset supersedes a requirements read started just before it 1`] = `
+exports[`9. interleaved fetches > a paid request waits for another request's held read, then re-reads after its relay 409 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/verify",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "A unpaid (requirements held)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "B paid (waits for the same read, then relay verify 409)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"requirements_mismatch"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "C unpaid afterwards",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ A unpaid (requirements held)",
+    "fetch discovery",
+    "fetch requirements",
+    "▶ B paid (waits for the same read, then relay verify 409)",
+    "fetch relayVerify",
+    "fetch requirements",
+    "▶ C unpaid afterwards",
+  ],
+}
+`;
+
+exports[`9. interleaved fetches > a relay 409 reset during another request's read: the waiting request takes the re-read, not the older read 1`] = `
 {
   "adapterCalls": [],
   "consoleErrors": [],
@@ -21400,7 +21590,7 @@ exports[`9. interleaved fetches > a relay 409 reset supersedes a requirements re
       "at": "+30:00.000",
       "label": "A unpaid at 30:00 (requirements held)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
         "headers": [
           [
             "cache-control",
@@ -21409,6 +21599,10 @@ exports[`9. interleaved fetches > a relay 409 reset supersedes a requirements re
           [
             "content-type",
             "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
           ],
         ],
         "status": 402,
@@ -21455,10 +21649,14 @@ exports[`9. interleaved fetches > a relay 409 reset supersedes a requirements re
 }
 `;
 
-exports[`9. interleaved fetches > a relay 409 resets the face while another request reads requirements 1`] = `
+exports[`9. interleaved fetches > a relay 409 while another request's held read returns 404 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -21467,176 +21665,6 @@ exports[`9. interleaved fetches > a relay 409 resets the face while another requ
       "headers": {},
       "method": "GET",
       "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
-      "cache": null,
-      "hasSignal": true,
-      "headers": {
-        "content-type": "application/json",
-      },
-      "method": "POST",
-      "otherInit": {
-        "redirect": "manual",
-      },
-      "url": "https://open-pay.jp/api/x402/relay/verify",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "A unpaid (requirements held)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "headers": {
-        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
-      },
-      "label": "B paid, relay verify 409",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"requirements_mismatch"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C unpaid afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-  ],
-  "timeline": [
-    "▶ A unpaid (requirements held)",
-    "fetch discovery",
-    "fetch requirements",
-    "▶ B paid, relay verify 409",
-    "fetch requirements",
-    "fetch relayVerify",
-    "fetch requirements",
-    "▶ C unpaid afterwards",
-  ],
-}
-`;
-
-exports[`9. interleaved fetches > a relay 409 resets the face while another request's held read returns 404 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
-      "cache": null,
-      "hasSignal": true,
-      "headers": {
-        "content-type": "application/json",
-      },
-      "method": "POST",
-      "otherInit": {
-        "redirect": "manual",
-      },
-      "url": "https://open-pay.jp/api/x402/relay/verify",
     },
     {
       "body": null,
@@ -21673,9 +21701,9 @@ exports[`9. interleaved fetches > a relay 409 resets the face while another requ
       "headers": {
         "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
       },
-      "label": "B paid, relay verify 409",
+      "label": "B paid (waits for the same read: 404, so JPYC only)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"requirements_mismatch"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_invalid"}",
         "headers": [
           [
             "cache-control",
@@ -21684,10 +21712,6 @@ exports[`9. interleaved fetches > a relay 409 resets the face while another requ
           [
             "content-type",
             "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
           ],
         ],
         "status": 402,
@@ -21697,123 +21721,7 @@ exports[`9. interleaved fetches > a relay 409 resets the face while another requ
     },
     {
       "at": "+0:00.000",
-      "label": "C unpaid afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-  ],
-  "timeline": [
-    "▶ A unpaid (requirements held, 404)",
-    "fetch discovery",
-    "fetch requirements",
-    "▶ B paid, relay verify 409",
-    "fetch requirements",
-    "fetch relayVerify",
-    "fetch requirements",
-    "▶ C unpaid afterwards",
-  ],
-}
-`;
-
-exports[`9. interleaved fetches > discovery: a newer 404 overtakes an older success 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [
-    [
-      "[openpay-x402] OpenPay listing not found or not public (HTTP 404)",
-    ],
-    [
-      "[openpay-x402] OpenPay listing superseded by a newer discovery result",
-    ],
-  ],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "A (discovery held, success)",
-      "response": {
-        "body": "{"error":"accepts_unavailable"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 500,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "B (discovery 404 answers first)",
-      "response": {
-        "body": "{"error":"accepts_unavailable"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 500,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C afterwards",
+      "label": "C unpaid afterwards (404 held)",
       "response": {
         "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
         "headers": [
@@ -21833,14 +21741,102 @@ exports[`9. interleaved fetches > discovery: a newer 404 overtakes an older succ
     },
   ],
   "timeline": [
-    "▶ A (discovery held, success)",
+    "▶ A unpaid (requirements held, 404)",
     "fetch discovery",
-    "▶ B (discovery 404 answers first)",
-    "fetch discovery",
+    "fetch requirements",
+    "▶ B paid (waits for the same read: 404, so JPYC only)",
     "console.error",
-    "console.error",
-    "▶ C afterwards",
+    "▶ C unpaid afterwards (404 held)",
+  ],
+}
+`;
+
+exports[`9. interleaved fetches > discovery: a held read that answers 404 answers every waiting request, and the 404 is held 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenPay listing not found or not public (HTTP 404)",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "A (discovery held, 404)",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "B (waits for the same read)",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "C within 5 seconds (held, not read again)",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ A (discovery held, 404)",
     "fetch discovery",
+    "▶ B (waits for the same read)",
+    "console.error",
+    "▶ C within 5 seconds (held, not read again)",
   ],
 }
 `;
@@ -21997,7 +21993,7 @@ exports[`9. interleaved fetches > discovery: a paid read answering after 4:59.99
 }
 `;
 
-exports[`9. interleaved fetches > discovery: a paid request overtaken while its listing read is held 1`] = `
+exports[`9. interleaved fetches > discovery: a paid request waits for the read an unpaid request started 1`] = `
 {
   "adapterCalls": [
     [
@@ -22017,15 +22013,7 @@ exports[`9. interleaved fetches > discovery: a paid request overtaken while its 
       "url": "https://open-pay.jp/api/discovery/resource-id",
     },
     {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}}",
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
       "cache": null,
       "hasSignal": true,
       "headers": {
@@ -22038,7 +22026,7 @@ exports[`9. interleaved fetches > discovery: a paid request overtaken while its 
       "url": "https://open-pay.jp/api/facilitator/verify",
     },
     {
-      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}}",
+      "body": "{"x402Version":1,"paymentPayload":<<JPYC_PAYMENT>>,"paymentRequirements":<<JPYC_ACCEPT>>}",
       "cache": null,
       "hasSignal": true,
       "headers": {
@@ -22060,10 +22048,30 @@ exports[`9. interleaved fetches > discovery: a paid request overtaken while its 
   "requests": [
     {
       "at": "+0:00.000",
+      "label": "A unpaid (discovery held)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
       "headers": {
         "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
       },
-      "label": "A paid JPYC (discovery held)",
+      "label": "B paid JPYC (waits for the same read)",
       "response": {
         "body": "{"answer":"answer"}",
         "headers": [
@@ -22085,11 +22093,80 @@ exports[`9. interleaved fetches > discovery: a paid request overtaken while its 
       },
       "url": "https://untrusted-request-host.example/api/consult?q=hello",
     },
+  ],
+  "timeline": [
+    "▶ A unpaid (discovery held)",
+    "fetch discovery",
+    "▶ B paid JPYC (waits for the same read)",
+    "fetch facilitatorVerify",
+    "console.warn",
+    "selectedAdapter",
+    "adapter",
+    "fetch facilitatorSettle",
+  ],
+}
+`;
+
+exports[`9. interleaved fetches > discovery: a second request waits for the held read instead of reading again 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
     {
       "at": "+0:00.000",
-      "label": "B unpaid (repriced terms answer first)",
+      "label": "A (discovery held)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}],"error":"payment_required"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "B (waits for the same read)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "C afterwards (cached)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
         "headers": [
           [
             "cache-control",
@@ -22107,36 +22184,23 @@ exports[`9. interleaved fetches > discovery: a paid request overtaken while its 
     },
   ],
   "timeline": [
-    "▶ A paid JPYC (discovery held)",
+    "▶ A (discovery held)",
     "fetch discovery",
-    "▶ B unpaid (repriced terms answer first)",
-    "fetch discovery",
-    "fetch facilitatorVerify",
-    "console.warn",
-    "selectedAdapter",
-    "adapter",
-    "fetch facilitatorSettle",
+    "▶ B (waits for the same read)",
+    "▶ C afterwards (cached)",
   ],
 }
 `;
 
-exports[`9. interleaved fetches > discovery: an older 404 is overtaken by a newer success 1`] = `
+exports[`9. interleaved fetches > discovery: a waiting request re-checks the shared listing under its own JPYC pin 1`] = `
 {
   "adapterCalls": [],
   "consoleErrors": [
     [
-      "[openpay-x402] OpenPay listing not found or not public (HTTP 404)",
+      "[openpay-x402] JPYC recipient mismatch",
     ],
   ],
   "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
     {
       "body": null,
       "cache": "no-store",
@@ -22149,7 +22213,27 @@ exports[`9. interleaved fetches > discovery: an older 404 is overtaken by a newe
   "requests": [
     {
       "at": "+0:00.000",
-      "label": "A (discovery held, 404)",
+      "label": "A (discovery held, pinned to EXPECTED_RECIPIENT)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "B (EXPECTED_RECIPIENT changed, waits for the same read)",
       "response": {
         "body": "{"error":"accepts_unavailable"}",
         "headers": [
@@ -22167,148 +22251,12 @@ exports[`9. interleaved fetches > discovery: an older 404 is overtaken by a newe
       },
       "url": "https://untrusted-request-host.example/api/consult?q=hello",
     },
-    {
-      "at": "+0:00.000",
-      "label": "B (discovery answers first)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
   ],
   "timeline": [
-    "▶ A (discovery held, 404)",
+    "▶ A (discovery held, pinned to EXPECTED_RECIPIENT)",
     "fetch discovery",
-    "▶ B (discovery answers first)",
-    "fetch discovery",
+    "▶ B (EXPECTED_RECIPIENT changed, waits for the same read)",
     "console.error",
-    "▶ C afterwards",
-  ],
-}
-`;
-
-exports[`9. interleaved fetches > discovery: an older success is overtaken by a newer repriced success 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "A (discovery held, original terms)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "B (repriced terms answer first)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"2010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"2000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-  ],
-  "timeline": [
-    "▶ A (discovery held, original terms)",
-    "fetch discovery",
-    "▶ B (repriced terms answer first)",
-    "fetch discovery",
-    "▶ C afterwards",
   ],
 }
 `;
@@ -22391,12 +22339,12 @@ exports[`9. interleaved fetches > discovery: an unpaid read answering after 30:0
 }
 `;
 
-exports[`9. interleaved fetches > discovery: the older request re-checks a newer listing applied under another JPYC pin 1`] = `
+exports[`9. interleaved fetches > requirements: a held read that answers 404 answers every waiting request, and the 404 is held 1`] = `
 {
   "adapterCalls": [],
   "consoleErrors": [
     [
-      "[openpay-x402] JPYC recipient mismatch",
+      "[openpay-x402] OpenPay USDC requirements not found (HTTP 404)",
     ],
   ],
   "fetches": [
@@ -22414,15 +22362,15 @@ exports[`9. interleaved fetches > discovery: the older request re-checks a newer
       "hasSignal": true,
       "headers": {},
       "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
   "requests": [
     {
       "at": "+0:00.000",
-      "label": "A (discovery held, pinned to EXPECTED_RECIPIENT)",
+      "label": "A (requirements held, 404)",
       "response": {
-        "body": "{"error":"accepts_unavailable"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
         "headers": [
           [
             "cache-control",
@@ -22433,16 +22381,36 @@ exports[`9. interleaved fetches > discovery: the older request re-checks a newer
             "application/json",
           ],
         ],
-        "status": 500,
+        "status": 402,
         "statusText": "",
       },
       "url": "https://untrusted-request-host.example/api/consult?q=hello",
     },
     {
       "at": "+0:00.000",
-      "label": "B (EXPECTED_RECIPIENT changed, its listing answers first)",
+      "label": "B (waits for the same read)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"1010000000000000000","resource":"https://gateway.example.com/api/consult?q=hello","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0x1111111111111111111111111111111111111111","merchantValue":"1000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}}],"error":"payment_required"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "C within 5 seconds (held, not read again)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
         "headers": [
           [
             "cache-control",
@@ -22460,127 +22428,12 @@ exports[`9. interleaved fetches > discovery: the older request re-checks a newer
     },
   ],
   "timeline": [
-    "▶ A (discovery held, pinned to EXPECTED_RECIPIENT)",
+    "▶ A (requirements held, 404)",
     "fetch discovery",
-    "▶ B (EXPECTED_RECIPIENT changed, its listing answers first)",
-    "fetch discovery",
+    "fetch requirements",
+    "▶ B (waits for the same read)",
     "console.error",
-  ],
-}
-`;
-
-exports[`9. interleaved fetches > requirements: a newer 404 overtakes an older success 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "A (requirements held, success)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "B (requirements 404 answers first)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE>>",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-  ],
-  "timeline": [
-    "▶ A (requirements held, success)",
-    "fetch discovery",
-    "fetch requirements",
-    "▶ B (requirements 404 answers first)",
-    "fetch requirements",
-    "▶ C afterwards",
-    "fetch requirements",
+    "▶ C within 5 seconds (held, not read again)",
   ],
 }
 `;
@@ -22751,7 +22604,7 @@ exports[`9. interleaved fetches > requirements: a paid read answering after 4:59
 }
 `;
 
-exports[`9. interleaved fetches > requirements: an older 404 is overtaken by a newer success 1`] = `
+exports[`9. interleaved fetches > requirements: a second request waits for the held read instead of reading again 1`] = `
 {
   "adapterCalls": [],
   "consoleErrors": [],
@@ -22772,39 +22625,11 @@ exports[`9. interleaved fetches > requirements: an older 404 is overtaken by a n
       "method": "GET",
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
   ],
   "requests": [
     {
       "at": "+0:00.000",
-      "label": "A (requirements held, 404)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "B (requirements answer first)",
+      "label": "A (requirements held)",
       "response": {
         "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
         "headers": [
@@ -22828,7 +22653,31 @@ exports[`9. interleaved fetches > requirements: an older 404 is overtaken by a n
     },
     {
       "at": "+0:00.000",
-      "label": "C afterwards",
+      "label": "B (waits for the same read)",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+    {
+      "at": "+0:00.000",
+      "label": "C afterwards (cached)",
       "response": {
         "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
         "headers": [
@@ -22852,20 +22701,23 @@ exports[`9. interleaved fetches > requirements: an older 404 is overtaken by a n
     },
   ],
   "timeline": [
-    "▶ A (requirements held, 404)",
+    "▶ A (requirements held)",
     "fetch discovery",
     "fetch requirements",
-    "▶ B (requirements answer first)",
-    "fetch requirements",
-    "▶ C afterwards",
+    "▶ B (waits for the same read)",
+    "▶ C afterwards (cached)",
   ],
 }
 `;
 
-exports[`9. interleaved fetches > requirements: an older success is overtaken by a newer repriced success 1`] = `
+exports[`9. interleaved fetches > requirements: a waiting request re-checks the shared face under its own USDC pin 1`] = `
 {
   "adapterCalls": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] USDC recipient mismatch",
+    ],
+  ],
   "fetches": [
     {
       "body": null,
@@ -22883,21 +22735,13 @@ exports[`9. interleaved fetches > requirements: an older success is overtaken by
       "method": "GET",
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
   ],
   "requests": [
     {
       "at": "+0:00.000",
-      "label": "A (requirements held, original terms)",
+      "label": "A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
         "headers": [
           [
             "cache-control",
@@ -22909,7 +22753,7 @@ exports[`9. interleaved fetches > requirements: an older success is overtaken by
           ],
           [
             "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
+            "<<PAYMENT_REQUIRED_BASE>>",
           ],
         ],
         "status": 402,
@@ -22919,9 +22763,9 @@ exports[`9. interleaved fetches > requirements: an older success is overtaken by
     },
     {
       "at": "+0:00.000",
-      "label": "B (repriced terms answer first)",
+      "label": "B (EXPECTED_USDC_RECIPIENT changed, waits for the same read)",
       "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
+        "body": "{"error":"accepts_unavailable"}",
         "headers": [
           [
             "cache-control",
@@ -22931,48 +22775,19 @@ exports[`9. interleaved fetches > requirements: an older success is overtaken by
             "content-type",
             "application/json",
           ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
         ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "C afterwards",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT_REPRICED>>],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "<<PAYMENT_REQUIRED_BASE_REPRICED>>",
-          ],
-        ],
-        "status": 402,
+        "status": 500,
         "statusText": "",
       },
       "url": "https://untrusted-request-host.example/api/consult?q=hello",
     },
   ],
   "timeline": [
-    "▶ A (requirements held, original terms)",
+    "▶ A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)",
     "fetch discovery",
     "fetch requirements",
-    "▶ B (repriced terms answer first)",
-    "fetch requirements",
-    "▶ C afterwards",
+    "▶ B (EXPECTED_USDC_RECIPIENT changed, waits for the same read)",
+    "console.error",
   ],
 }
 `;
@@ -23068,97 +22883,6 @@ exports[`9. interleaved fetches > requirements: an unpaid read answering after 3
     "▶ B unpaid at 30:00.000",
     "fetch discovery",
     "fetch requirements",
-  ],
-}
-`;
-
-exports[`9. interleaved fetches > requirements: the older request re-checks a newer face applied under another USDC pin 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [
-    [
-      "[openpay-x402] USDC recipient mismatch",
-    ],
-  ],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)",
-      "response": {
-        "body": "{"error":"accepts_unavailable"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 500,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-    {
-      "at": "+0:00.000",
-      "label": "B (EXPECTED_USDC_RECIPIENT changed, its face answers first)",
-      "response": {
-        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,{"scheme":"exact","network":"base","maxAmountRequired":"1000000","resource":"https://gateway.example.com/api/consult","description":"Consultation","mimeType":"application/json","payTo":"0x1111111111111111111111111111111111111111","maxTimeoutSeconds":300,"asset":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","extra":{"name":"USDC","version":"2"}}],"error":"payment_required"}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-          [
-            "payment-required",
-            "eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9nYXRld2F5LmV4YW1wbGUuY29tL2FwaS9jb25zdWx0In0sImFjY2VwdHMiOlt7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NTo4NDUzIiwiYW1vdW50IjoiMTAwMDAwMCIsInBheVRvIjoiMHgxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwiYXNzZXQiOiIweDgzMzU4OWZDRDZlRGI2RTA4ZjRjN0MzMkQ0ZjcxYjU0YmRBMDI5MTMiLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn19XX0=",
-          ],
-        ],
-        "status": 402,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/api/consult?q=hello",
-    },
-  ],
-  "timeline": [
-    "▶ A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)",
-    "fetch discovery",
-    "fetch requirements",
-    "▶ B (EXPECTED_USDC_RECIPIENT changed, its face answers first)",
-    "fetch requirements",
-    "console.error",
   ],
 }
 `;
@@ -23610,7 +23334,7 @@ exports[`11. GET /openapi.json > 200 from the listing (coo-icp) 1`] = `
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23662,7 +23386,7 @@ exports[`11. GET /openapi.json > 200 with ADAPTER unset (defaults to coo-icp) 1`
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23714,59 +23438,7 @@ exports[`11. GET /openapi.json > 200 with ADAPTER=http 1`] = `
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"description":"JSON returned by the upstream API, relayed as is"}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
-        "headers": [
-          [
-            "cache-control",
-            "no-store",
-          ],
-          [
-            "content-type",
-            "application/json",
-          ],
-        ],
-        "status": 200,
-        "statusText": "",
-      },
-      "url": "https://untrusted-request-host.example/openapi.json",
-    },
-  ],
-  "timeline": [
-    "▶ request",
-    "fetch requirements",
-    "fetch discovery",
-  ],
-}
-`;
-
-exports[`11. GET /openapi.json > 200 with ADAPTER=http and UPSTREAM_URL=invalid-url 1`] = `
-{
-  "adapterCalls": [],
-  "consoleErrors": [],
-  "fetches": [
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
-    },
-    {
-      "body": null,
-      "cache": "no-store",
-      "hasSignal": true,
-      "headers": {},
-      "method": "GET",
-      "url": "https://open-pay.jp/api/discovery/resource-id",
-    },
-  ],
-  "requests": [
-    {
-      "at": "+0:00.000",
-      "label": "request",
-      "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"description":"JSON returned by the upstream API, relayed as is"}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"description":"JSON returned by the upstream API, relayed as is"}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23818,7 +23490,7 @@ exports[`11. GET /openapi.json > 200 with MY_RESOURCE_URL on another port, path 
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"other.example:8443","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /v1/ask?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://other.example:8443"}],"paths":{"/v1/ask":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"other.example:8443","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /v1/ask?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://other.example:8443"}],"paths":{"/v1/ask":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23870,7 +23542,7 @@ exports[`11. GET /openapi.json > 200 with the Arc face dropped (signing domain) 
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23922,7 +23594,7 @@ exports[`11. GET /openapi.json > 200 with the Arc face served 1`] = `
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -23974,7 +23646,7 @@ exports[`11. GET /openapi.json > 200 with the listing title 1`] = `
       "at": "+0:00.000",
       "label": "request",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"Listing title","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"Listing title","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -24945,6 +24617,39 @@ exports[`11. GET /openapi.json > 404 when the requirements read throws 1`] = `
 }
 `;
 
+exports[`11. GET /openapi.json > 404 with ADAPTER=http and UPSTREAM_URL=invalid-url 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"openapi_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 404,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/openapi.json",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+  ],
+}
+`;
+
 exports[`11. GET /openapi.json > 404 with MY_RESOURCE_ID unset 1`] = `
 {
   "adapterCalls": [],
@@ -25076,7 +24781,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > concurrent r
       "at": "+0:00.000",
       "label": "A (requirements held)",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25096,7 +24801,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > concurrent r
       "at": "+0:00.000",
       "label": "B while A reads",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25116,7 +24821,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > concurrent r
       "at": "+1:00.000",
       "label": "C at 1:00",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25210,7 +24915,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > consult firs
       "at": "+0:00.000",
       "label": "openapi",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25306,7 +25011,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > document cac
       "at": "+0:00.000",
       "label": "at 0",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25326,7 +25031,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > document cac
       "at": "+29:59.999",
       "label": "at 29:59.999",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25346,7 +25051,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > document cac
       "at": "+30:00.000",
       "label": "at 30:00.000",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25458,7 +25163,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > failure not 
       "at": "+1:00.000",
       "label": "at 1:00.000",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25650,7 +25355,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > openapi firs
       "at": "+0:00.000",
       "label": "openapi",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -25694,7 +25399,7 @@ exports[`11b. /openapi.json caching and /api/consult interleaving > openapi firs
       "at": "+0:00.000",
       "label": "openapi again",
       "response": {
-        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"0.05"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
+        "body": "{"openapi":"3.1.0","info":{"title":"gateway.example.com","version":"1.0.0","description":"Consultation","x-guidance":"Call GET /api/consult?q=<input>. The first call returns 402 with the x402 payment terms. Pay with an x402 client and retry the same URL. Settlement happens after the upstream responds, so an upstream failure is not settled."},"servers":[{"url":"https://gateway.example.com"}],"paths":{"/api/consult":{"get":{"operationId":"consult","summary":"Consultation","parameters":[{"name":"q","in":"query","required":true,"description":"Input passed to the upstream for this one paid request","schema":{"type":"string","minLength":1}}],"x-payment-info":{"price":{"mode":"fixed","currency":"USD","amount":"1"},"protocols":[{"x402":{}}]},"responses":{"200":{"description":"Paid response","content":{"application/json":{"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"]}}}},"402":{"description":"Payment required. The response carries the x402 payment terms."}}}}}}",
         "headers": [
           [
             "cache-control",
@@ -30978,6 +30683,1150 @@ exports[`15. JPYC status check after settle > settle 500, settled at the first c
     "fetch facilitatorSettle",
     "fetch facilitatorStatus",
     "console.warn",
+  ],
+}
+`;
+
+exports[`16. C3 checks > HEAD unpaid with an unknown ADAPTER: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] unknown ADAPTER",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "method": "HEAD",
+      "response": {
+        "body": "",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > USDC terms with another asset in v1, v2 and the header: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] USDC asset mismatch",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > listing whose total is not the sum of the split: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] JPYC amount mismatch",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > listing with an accept on an unsupported network: dropped from the 402, logged 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] JPYC accept on an unsupported network dropped",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "console.error",
+    "fetch requirements",
+  ],
+}
+`;
+
+exports[`16. C3 checks > listing with payTo and forwarder both swapped: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] JPYC forwarder mismatch",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > openapi: 404 when the USDC price does not match the payment terms 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] OpenAPI price does not match the USDC payment terms",
+    ],
+  ],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"openapi_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 404,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/openapi.json",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch requirements",
+    "fetch discovery",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid Base v2 for http (no q limit), q of 4001 bytes: sold 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/verify",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/settle",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+    "fetch relayVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch relaySettle",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid Base v2, 1333 Japanese characters (3999 bytes): sold 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/verify",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/settle",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+    "fetch relayVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch relaySettle",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid Base v2, 1334 Japanese characters (4002 bytes): 400 q_too_long 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"error":"q_too_long"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 400,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82%E3%81%82",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid Base v2, q of 4000 bytes: sold 1`] = `
+{
+  "adapterCalls": [
+    [
+      {
+        "q": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    ],
+  ],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/verify",
+    },
+    {
+      "body": "{"resourceId":"resource-id","paymentRequirements":<<USDC_V1_ACCEPT>>,"paymentSignatureHeader":"<<PAYMENT_SIGNATURE_BASE>>"}",
+      "cache": null,
+      "hasSignal": true,
+      "headers": {
+        "content-type": "application/json",
+      },
+      "method": "POST",
+      "otherInit": {
+        "redirect": "manual",
+      },
+      "url": "https://open-pay.jp/api/x402/relay/settle",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"answer":"answer"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+          [
+            "x-payment-response",
+            "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6IjB4dXNkY3NldHRsZWQiLCJuZXR3b3JrIjoiYmFzZSJ9",
+          ],
+        ],
+        "status": 200,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+    "fetch relayVerify",
+    "selectedAdapter",
+    "adapter",
+    "fetch relaySettle",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid Base v2, q of 4001 bytes: 400 q_too_long before verify 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"error":"q_too_long"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 400,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid JPYC, q of 4001 bytes: 400 q_too_long before verify 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "X-PAYMENT": "<<X_PAYMENT_JPYC>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"error":"q_too_long"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 400,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+  ],
+}
+`;
+
+exports[`16. C3 checks > paid for coo-icp without COO_CANISTER_ID: 500, nothing verified 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] COO_CANISTER_ID is not set",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "headers": {
+        "PAYMENT-SIGNATURE": "<<PAYMENT_SIGNATURE_BASE>>",
+      },
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for coo-icp with IC_HOST that is not a URL: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] IC_HOST must be an absolute HTTP(S) URL",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for coo-icp with an https IC_HOST: 402 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[<<JPYC_ACCEPT>>,<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for coo-icp without COO_CANISTER_ID: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] COO_CANISTER_ID is not set",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for coo-icp without IC_IDENTITY_SEED: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] IC_IDENTITY_SEED is not set",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for http with UPSTREAM_URL=invalid-url: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] UPSTREAM_URL must be an absolute HTTP(S) URL",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid for http without UPSTREAM_URL: 500 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] UPSTREAM_URL is not set",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid with an unknown ADAPTER: 500, OpenPay not asked 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [
+    [
+      "[openpay-x402] unknown ADAPTER",
+    ],
+  ],
+  "fetches": [],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"error":"accepts_unavailable"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+        ],
+        "status": 500,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=hello",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "console.error",
+  ],
+}
+`;
+
+exports[`16. C3 checks > unpaid, q of 4001 bytes: 402 (unpaid requests do not look at q) 1`] = `
+{
+  "adapterCalls": [],
+  "consoleErrors": [],
+  "fetches": [
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/discovery/resource-id",
+    },
+    {
+      "body": null,
+      "cache": "no-store",
+      "hasSignal": true,
+      "headers": {},
+      "method": "GET",
+      "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
+    },
+  ],
+  "requests": [
+    {
+      "at": "+0:00.000",
+      "label": "request",
+      "response": {
+        "body": "{"x402Version":1,"accepts":[{"scheme":"exact","network":"eip155:137","maxAmountRequired":"1010000000000000000","resource":"https://gateway.example.com/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","description":"Consultation","mimeType":"application/json","payTo":"0x0F4560a777415580F0680F8B56a79B0022C6B848","maxTimeoutSeconds":600,"asset":"0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29","extra":{"openpay":{"mode":"forwarder-split","forwarder":"0x0F4560a777415580F0680F8B56a79B0022C6B848","merchant":"0xabababababababababababababababababababab","merchantValue":"1000000000000000000","feeReceiver":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","feeValue":"10000000000000000"}}},<<USDC_V1_ACCEPT>>],"error":"payment_required"}",
+        "headers": [
+          [
+            "cache-control",
+            "no-store",
+          ],
+          [
+            "content-type",
+            "application/json",
+          ],
+          [
+            "payment-required",
+            "<<PAYMENT_REQUIRED_BASE>>",
+          ],
+        ],
+        "status": 402,
+        "statusText": "",
+      },
+      "url": "https://untrusted-request-host.example/api/consult?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  ],
+  "timeline": [
+    "▶ request",
+    "fetch discovery",
+    "fetch requirements",
   ],
 }
 `;

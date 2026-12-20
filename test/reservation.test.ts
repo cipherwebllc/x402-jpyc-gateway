@@ -19,11 +19,13 @@ import {
   VERIFY_TIMEOUT_MS,
 } from '@/lib/openpay';
 import { REQUEST_LIMIT_MS, STATUS_POLL_WINDOW_MS, UPSTREAM_DEADLINE_MS } from '@/lib/purchase';
+import { TERMS_READ_ATTEMPTS, TERMS_READ_LIMIT_MS } from '@/lib/termsCache';
 import { resetArcProblemLog, resetUsdcFaceCache } from '@/lib/usdcFace';
 
 import {
   OPENPAY, arcV2Accept, attacker, catalogAccept, jpycPayment, jpycPaymentHeader, listing, merchant, paymentSignatureFor,
   resource, resourceId, response, usdcFaceWithArc, usdcMerchant, usdcV1PaymentHeader, v2Accept,
+  adapterEnv,
 } from './fixtures';
 
 vi.mock('@/lib/adapters', () => ({ selectedAdapter: vi.fn() }));
@@ -82,6 +84,7 @@ describe('authorization claims on GET /api/consult', () => {
     vi.stubEnv('MY_RESOURCE_ID', resourceId);
     vi.stubEnv('EXPECTED_RECIPIENT', merchant);
     vi.stubEnv('EXPECTED_USDC_RECIPIENT', usdcMerchant);
+    for (const [name, value] of Object.entries(adapterEnv)) vi.stubEnv(name, value);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     warnings = [];
     vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => { warnings.push(args.join(' ')); });
@@ -222,8 +225,11 @@ describe('authorization claims on GET /api/consult', () => {
         if (ENDPOINT_BY_URL[String(input)] === 'relay verify') answers.requirements = [{}, 503];
         return normal(input, init);
       });
+      const clock = vi.spyOn(performance, 'now').mockReturnValue(10_000);
       expect((await GET(paid({ 'X-PAYMENT': usdcV1PaymentHeader(0x51) }))).status).toBe(500);
       answers = {};
+      // The failed read is held for 5 seconds.
+      clock.mockReturnValue(15_000);
       expect((await GET(paid({ 'X-PAYMENT': usdcV1PaymentHeader(0x51) }))).status).toBe(200);
     });
   });
@@ -244,12 +250,13 @@ describe('authorization claims on GET /api/consult', () => {
     });
 
     it('answers 500 when the listing terms cannot key a payment, without calling OpenPay', async () => {
+      // Since C3 the listing pins (asset, amounts, addresses) stop such terms before a payment is looked at.
       answers.discovery = [{ ...listing, accepts: [{ ...catalogAccept, asset: 'JPYC' }] }, 200];
       const res = await GET(paid(jpyc(1)));
       expect(res.status).toBe(500);
-      expect(await res.json()).toEqual({ error: 'payment_verification_failed' });
+      expect(await res.json()).toEqual({ error: 'accepts_unavailable' });
       expect(posts).toEqual([]);
-      expect(console.error).toHaveBeenCalledWith('[openpay-x402] JPYC payment terms not claimable');
+      expect(console.error).toHaveBeenCalledWith('[openpay-x402] JPYC asset mismatch');
     });
   });
 
@@ -365,8 +372,8 @@ describe('authorization claims on GET /api/consult', () => {
       expect((await GET(paid(jpyc(1), q))).status).toBe(400);
     });
 
-    it('does not limit USDC payments (the relay is not sent the question)', async () => {
-      const q = 'a'.repeat(5000);
+    it('does not limit USDC payments (the relay is not sent the question; up to the upstream\'s 4000 bytes)', async () => {
+      const q = 'a'.repeat(4000);
       expect((await GET(paid({ 'X-PAYMENT': usdcV1PaymentHeader() }, q))).status).toBe(200);
     });
   });
@@ -431,12 +438,17 @@ describe('authorization claims on GET /api/consult', () => {
   });
 
   it('fits the slowest purchase in maxDuration, and settles before the relay forgets an Arc verify (15 minutes)', () => {
-    const relayRefetchMs = READ_TIMEOUT_MS;
-    const slowestMs = 2 * READ_TIMEOUT_MS + VERIFY_TIMEOUT_MS + relayRefetchMs + UPSTREAM_DEADLINE_MS +
+    // Reading the terms: the listing once (its cache is never reset outside tests), the USDC terms up to
+    // TERMS_READ_ATTEMPTS times (read again if a relay 409 reset them while this request waited), each cut at
+    // TERMS_READ_LIMIT_MS. The read after a relay 409 likewise.
+    const termsReadsMs = (1 + TERMS_READ_ATTEMPTS) * TERMS_READ_LIMIT_MS;
+    const relayRefetchMs = TERMS_READ_ATTEMPTS * TERMS_READ_LIMIT_MS;
+    expect(TERMS_READ_LIMIT_MS).toBeGreaterThan(READ_TIMEOUT_MS);
+    const slowestMs = termsReadsMs + VERIFY_TIMEOUT_MS + relayRefetchMs + UPSTREAM_DEADLINE_MS +
       SETTLE_TIMEOUT_MS + relayRefetchMs;
     expect(slowestMs).toBeLessThan(maxDuration * 1000);
     // JPYC: the slowest settle, then status checks that start within the window and stop at their own timeout.
-    const slowestJpycMs = 2 * READ_TIMEOUT_MS + VERIFY_TIMEOUT_MS + UPSTREAM_DEADLINE_MS + SETTLE_TIMEOUT_MS +
+    const slowestJpycMs = termsReadsMs + VERIFY_TIMEOUT_MS + UPSTREAM_DEADLINE_MS + SETTLE_TIMEOUT_MS +
       STATUS_POLL_WINDOW_MS + STATUS_TIMEOUT_MS;
     expect(slowestJpycMs).toBeLessThan(maxDuration * 1000);
     // However slow the steps before them, no status check starts so late that it runs past maxDuration.

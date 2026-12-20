@@ -422,6 +422,8 @@ USDC の各表現間の network/asset/scheme/amount の整合性の検査は引�
 ### 変えないこと (不変条件)
 
 - `validateJpycListing` (出品 ID と受取先 pin の検証) は**キャッシュ利用時も毎回**通す。
+- (§23 で変更: 取得の失敗 (404 を含む) は 5 秒だけ取りに行かず同じ答えを返す。同時の要求は 1 回の取得を共有する。
+  検証失敗は今も覚えない。)
 - 失敗 (404・5xx・通信失敗・JSON 不正・検証失敗) はキャッシュしない。取り直しが失敗しても
   既存の検証済みキャッシュは上書きしない (従来どおり。**404 だけは例外でキャッシュを消す**・計画レビュー裁定 3) — その支払いリクエスト自体は
   従来どおり 500 `accepts_unavailable` で fail-closed。
@@ -1202,7 +1204,7 @@ rail の不一致でも返ること、README の 503 / 500 `settlement_unknown` 
 - 同じ支払いを同時に何度も送ると、上流がその回数だけ動く (settle は 1 回)。→ C2 (§21)
 - `maxDuration` の明示と、支払いの有効期限に対する上流の所要時間の確認。→ C2 (§21)
 - settle が 202 のときに、OpenPay に状態を問い合わせて確定を待つこと。→ C2b (§22。OpenPay の予約の照合が入ってから入れた)。
-- 決済条件のキャッシュのまとめ読みと、失敗の直後に読み直さない仕組み。→ C3
+- 決済条件のキャッシュのまとめ読みと、失敗の直後に読み直さない仕組み。→ C3 (§23)
 
 ## 21. フェーズ C2: 支払いの予約・上流の時間切れ・settle の本文の大きさ (2026-11-16)
 
@@ -1424,7 +1426,8 @@ golden にない、買い手に見える変化: USDC (Base / Arc) の支払い�
 - OpenPay への追加の依頼 (Codex のコードレビュー): #1303 の status は、token なしと同じ解決 (`authorizationState` の RPC
   を含む) を最後まで待ってから記録を照合する。status の関数の上限は 15 秒なので、その RPC だけが遅いと、記録と成功
   レシートがあっても `matched` を返す前に打ち切られ、こちらは救えない (回答を渡さない側)。署名と fee の確かめのあとは、
-  記録の照合を先にしてほしい。
+  記録の照合を先にしてほしい。→ OpenPay PR #1304 で入った (2026-12-21 merge。答えは変えず、token つきのときは署名と
+  fee の確かめのあと、オンチェーンより先に記録を照合する)。ゲートウェイ側の変更は要らない。
 - OpenPay の settle の関数の上限は 30 秒で、確定を待つ上限 (60 秒) より短い。確定が遅いと、こちらには 202 ではなく
   関数の打ち切り (5xx) が届き、`500 settlement_unknown` になる。記録は送った直後に書かれるので、この場面も救える。
 
@@ -1524,3 +1527,160 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
   - 修正差分の確認 (Codex): 出してよい。
   - 最終監査 (Fable 5.2): 出してよい。P0〜P2 なし。P3 (古いスナップショット 3 件・`matched` のあとも予約が残るテスト・
     270 秒の起点のテスト・待ったあとの確かめ直し・この節の言い回し・README の記録の説明) を直した。
+
+## 23. フェーズ C3: 決済条件の取得をまとめる・pin を増やす・/openapi.json の価格・アダプタの設定と q の長さ (2026-12-21)
+
+全コードベースのレビュー (2026-11-15) で決めた挙動の変更の 3 つ目 (計画の D5・D6・D7・D9、裁定 R5・R6・R7)。支払いの
+経路の挙動が変わる。
+
+### 今の本番で確かめた前提 (2026-12-21・支払いなしの 402 と /openapi.json を読んだだけ)
+
+- JPYC: `eip155:137`・scheme `exact`・asset `0xE7C3…3c29`・payTo = forwarder = `0x0F45…B848`・`forwarder-split`・
+  merchantValue 7e18 + feeValue 1e18 = maxAmountRequired 8e18・feeReceiver はアドレス。
+- USDC Base: v1 `base`・`exact`・asset `0x8335…2913`・50000・maxTimeoutSeconds 300 (数)。PAYMENT-REQUIRED は x402Version 2 (数)。
+- /openapi.json の価格 0.05 (× 10^6 = 50000)。
+- 本番の環境変数の名前 (値は見ていない): ADAPTER・IC_HOST・UPSTREAM_URL は未設定 (coo-icp の既定)、COO_CANISTER_ID と
+  IC_IDENTITY_SEED はある。
+- よって、下のどの確かめも今の本番の出品と設定を断らない。
+- 確かめ方: このブランチを `next start` し、本番の公開の値 (出品 ID・受取先) とアダプタの仮の値で、支払いなしの 402
+  (q あり・なし)・/openapi.json・支払いつき HEAD を本番と比べた。本文・PAYMENT-REQUIRED・cache-control・405 は同じで、
+  サーバーの記録は空 (違いは HTTP/2 と HTTP/1.1 の状態の文言だけ)。
+
+### 直したこと
+
+1. **決済条件の取得 (lib/termsCache.ts を新設。lib/listing.ts と lib/usdcFace.ts がそれぞれ 1 つ持つ)。**
+   - 同じ resourceId の取得は 1 本だけで、同時の要求はその結果を待つ。これまでは要求ごとに取りに行き、後から始めた
+     取得の結果だけを反映していた。
+   - 取得に失敗したら (通信の失敗・時間切れ・404・その他の 2xx でない状態・本文が読めない)、5 秒は取りに行かず、
+     同じ答えを返す (保留)。保留中でも鮮度の内のキャッシュは使う。OpenPay が落ちている・429 のあいだに要求のたびに
+     取りに行かないため。上限の実体は OpenPay の Cloudflare の `api-per-ip` (/api/ に 10 秒で 50 回、超えると 10 秒止まる)。
+   - 404 も保留し、キャッシュは消す (これまでどおり)。ほかの失敗ではキャッシュを残す (これまでどおり)。
+   - 取れた値が pin を通らなければ、キャッシュにも保留にも入れない。記録は 1 回で、待っていた要求はみな同じ例外で断る。
+     USDC では Arc の金額・ヘッダーの pin もここで確かめる (署名のドメインの不一致は今までどおり Arc だけを落とす)。
+   - 1 本の取得を待つ上限は 6 秒 (`TERMS_READ_LIMIT_MS` = 読み取りの上限 5 秒 + 1 秒)。読み取りの上限が効かなくても、
+     全員が待ち続けないため。
+   - 世代: relay の 409 の `reset()` は世代を進め、キャッシュと保留を消す。reset の前に始めた取得の結果は、キャッシュに
+     入れず、待っていた要求にも渡さない。待っていた要求は新しい世代でもう 1 回だけ取り直し (`TERMS_READ_ATTEMPTS` = 2)、
+     2 回目も変わったら `payment terms changed while reading` を記録して「使えない」と答える (R5。保留はしない)。世代はキャッシュごとなので、USDC の 409 で
+     JPYC の出品は捨てない。
+   - 待っていた要求も、受け取った値を自分の設定で確かめ直し、鮮度 (支払いあり 5 分・なし 30 分) を共有の開始時刻から
+     測る。値は要求ごとに複製して渡す (共有の値を書き換えない)。
+   - 保留の期限は `performance.now` (単調) と `Date.now` の両方で持ち、どちらかが 5 秒を過ぎたら取り直す (壁時計が
+     戻っても保留は延びず、インスタンスの凍結中に単調な時計が止まる環境でも保留が次の要求まで残らない)。
+     キャッシュの鮮度は今までどおり `Date.now`。
+   - 記録は 1 回の取得につき 1 行。USDC の取得の失敗も記録するようにした (これまでは黙って JPYC だけを出していた):
+     `OpenPay USDC requirements unavailable (request failed / HTTP n / request timed out)`・
+     `OpenPay USDC requirements not found (HTTP 404)`・`invalid USDC requirements response`。
+2. **pin を増やした (lib/sellerPins.ts)。** 定数は OpenPay の SDK の guards.mjs と同じ値。
+   - JPYC (出品の accept ごと。順に): 受取先 (今までどおり) → network が表 (Polygon `eip155:137`・Amoy `eip155:80002`) に
+     ない accept は落とす (R7。1 回だけ `JPYC accept on an unsupported network dropped` を記録。1 つも残らなければ
+     `resource has no payment requirements on a supported network`) → mode・forwarder・payTo が表の forwarder
+     (`JPYC forwarder mismatch`) → asset (`JPYC asset mismatch`) → scheme `exact` (`JPYC scheme mismatch`) →
+     総額・merchantValue・feeValue が正の 10 進で、総額 = 和 (`JPYC amount mismatch`) → feeReceiver がアドレスで、0 や
+     焼却アドレスでない (`JPYC fee receiver invalid`)。
+   - facilitator に送る直前の確かめでは、表にない network は落とさず断る (`JPYC network unsupported`)。
+   - USDC (今までの確かめのあとに): scheme (`USDC scheme mismatch`)・network ごとの asset (`USDC asset mismatch`。
+     `base` と `base-sepolia`)・金額が正の 10 進 (`USDC amount invalid`)・maxTimeoutSeconds が正の整数 (数) で、v2 と
+     ヘッダーの accept も同じ値 (`USDC payment timeout mismatch`)・ヘッダーの x402Version が 2 (`USDC header version mismatch`)。
+   - 理由は分けた (Q2)。受取先は network より先に確かめる (偽の受取先は network によらず止める。Q3)。
+3. **/openapi.json は、掲載の価格 (`usdc.priceUsd`) × 10^6 が USDC の v1 の金額と一致するときだけ出す (lib/openapi.ts。R6)。**
+   10 進文字列のまま BigInt で比べる (浮動小数を使わない)。合わなければ 404 と
+   `OpenAPI price does not match the USDC payment terms`。価格の形と説明を確かめたあとに比べる。
+4. **アダプタの設定を、支払いの条件を見せる前に確かめる (lib/adapters/catalog.ts・lib/purchase.ts。D9)。**
+   - 不明な ADAPTER・COO_CANISTER_ID / IC_IDENTITY_SEED がない (coo-icp)・UPSTREAM_URL がない、または http(s) の絶対 URL
+     でない (http)・IC_HOST が設定されていて http(s) の絶対 URL でない → 理由を記録して 500 `accepts_unavailable`
+     (支払いなしでも。OpenPay には何も聞かない)。これまでは 402 を見せ、払った買い手が verify のあとに 502 を受けていた。
+   - URL の確かめはアダプタより厳しくしない (`new URL` で読めて http か https)。
+   - /openapi.json も同じ判定を使う (`selectedAdapterSchema` は問題がないときだけ schema を返す)。
+   - **q の長さ:** アダプタに `maxInputBytes` を持たせた (coo-icp は 4000。canister の send_message は UTF-8 で 4000 byte
+     まで)。支払いのある要求で q の UTF-8 の byte 数がこれを超えたら、verify・予約の前に 400 `q_too_long`
+     (すべての rail)。支払いなしの要求では q を見ない (Q5)。http アダプタには上限がない。
+
+### 守れること・守れないこと (正直な表)
+
+| 確かめ | 何を止めるか | 止めないもの |
+|---|---|---|
+| JPYC の forwarder・asset・network の表 | OpenPay の出品が表にない forwarder・トークン・チェーンを指すこと | 表の値そのものが変わったとき (コードの更新が要る)。テストネット (Polygon Amoy・Base Sepolia) は本番でも通る (OpenPay がテストネットの条件を返して決済まで通すと、回答をテストネットのトークンで売ることになる。買い手の損はない。main は network を見ていなかった) |
+| JPYC の金額の和 | 総額と内訳の食い違い | 価格そのもの (出品者が決める。pin しない) |
+| feeReceiver | 欠け・0・焼却アドレス | 別の正しい形のアドレス (値の pin ではない。facilitator がサーバーの値と照合する) |
+| USDC の asset・scheme | 別のトークン | — |
+| maxTimeoutSeconds・x402Version | 形と、v1 / v2 / ヘッダーの食い違い | 値そのもの (形の確かめ) |
+| 確かめていないもの | — | JPYC の maxTimeoutSeconds、USDC の resource と extra |
+
+### 既知の帰結
+
+- テストの性質が 1 つ変わった: reset の前に始めた取得が pin で断られた結果は、これまでは「その要求だけが断られる」
+  だったが、今は捨てて取り直す。
+- /openapi.json: OpenPay の掲載情報は edge で 5 分キャッシュされるので、USDC の価格を変えた直後は、掲載情報と決済条件の
+  時差で最大 6 分ほど 404 になりうる。
+- 世代の取り直しで、取得が 1 回 (最大 6 秒) 増えうる。1 回の購入の最長はおよそ 260 秒、JPYC の状態の問い合わせを
+  入れておよそ 290 秒 (route.ts の注記と test/reservation.test.ts の定数の確かめを更新した。`maxDuration` 300 秒)。
+- 空白だけの q は今も通る (canister が断り、上流の失敗として 502・未課金)。
+- 要求が決済条件を受け取ったあとに、ほかの要求の relay の 409 で reset されても、その要求は受け取った条件のまま
+  verify・settle に進む (main と同じ)。relay は verify と settle のたびに送られた条件を自分の今の条件と比べ、違えば 409 で
+  断る (請求しない) ので、古い条件で請求されることはない。reset のたびに進行中の購入を止める案は採らない: 自分の
+  支払いで rail の合わない 409 を起こせる人なら誰でも、ほかの買い手の購入を上流が動いたあとに止められてしまう。
+- 支払いなしの要求でも、アダプタの設定が欠けていれば 500 になる (402 を見せない)。
+- OpenPay 側の変更で、両方の rail が止まる (500) 条件が増えた: feeValue が `0` になる、総額が内訳の和でなくなる、USDC の
+  maxTimeoutSeconds が v1・v2・ヘッダーで違う値や文字列になる、など。今は起きない (OpenPay の手数料には下限があり、本番の
+  値は一致)。OpenPay の決済条件の形を変えるときは、この §23 の pin を確認項目に入れる。
+
+### やらないこと
+
+- 価格の pin (非ゴール N4)・lib/config.ts への集約 (import とテストが動くだけ)・起動時の確かめ (サーバーレスでは要求ごとの
+  確かめと同じ)・読み取りの上限を 8 秒にすること・空白だけの q の確かめ・/openapi.json の q の schema に byte 数の上限を
+  入れること (JSON Schema の maxLength は文字数)。
+
+### golden テストの変更 (main 8deb054 の 388 場面と、場面ごとに比べた)
+
+- 変わった 24 場面:
+  - §2・§5・§8 の 12 場面: USDC の取得の失敗の記録の行が足されただけ。要求・取得・上流の呼び出し・順序は同じ。
+  - §11・§11b の 12 場面: テストの価格を 0.05 から 1 にしただけ (fixture の USDC の金額 1,000,000 に合わせた)。
+- 消した 13 場面・足した 32 場面:
+  - §9 (同時の取得) の 12 場面は、single-flight と世代の 10 場面に書き直した。
+  - §11 `200 with ADAPTER=http and UPSTREAM_URL=invalid-url` は `404 …` になった (意図した D9 の変更)。
+  - §16 (新設) の 21 場面: アダプタの設定の欠け (支払いなし・あり・HEAD)、q の byte 数の境界 (4000 / 4001・日本語
+    1333 / 1334 文字・JPYC・http アダプタ・支払いなし)、表にない network の accept を落とす、forwarder と payTo の
+    すり替え、金額の和、USDC の asset、/openapi.json の価格の不一致。
+
+### テスト
+
+- test/gate.test.ts: pin の表 (JPYC・USDC の新しい場面)、表にない network を落とし 1 回だけ記録する、Amoy と
+  base-sepolia は通る、single-flight (要求ごとに別の複製)、pin で断られた値は保留しない・記録は 1 回、世代 (reset の
+  前の結果を渡さない・404 と成功の組み合わせ)、鮮度は取得の開始から、保留 5 秒と期限切れ、404 の保留、
+  6 秒の上限 (待っていた要求がみな同時に終わる・記録は 1 回・タイマーを残さない)、MY_RESOURCE_URL を変えたら
+  キャッシュを使えない。
+- test/openapi.test.ts: 価格の一致 (`1`・`1.0`・`1.000000`)、浮動小数で誤る値 (`0.29`・`0.07`・`1.005`・
+  `123.456789`) も一致と読む、不一致は 404 と記録。
+- test/route.test.ts・test/reservation.test.ts: 保留を時計で進める、pin が先に断る場面、q の上限、所要時間の定数。
+- わざと壊して落ちることを確かめた (39 通り): reset の前の取得が新しい世代の取得を片付ける・reset の前の取得の失敗が
+  新しい世代に保留を置く・取り直しを 3 回にする (定数と数字の両方)・2 回 reset されたときの記録なし・保留を単調な時計
+  だけで測る・Arc の pin をキャッシュに入れたあとに確かめる・JPYC の条件を浅く複製する・保留なし・世代を見ない・single-flight なし・6 秒の上限なし・タイマーを
+  消さない・404 を保留しない・古い世代がキャッシュに書く・要求ごとの pin の確かめ直しなし (出品・USDC)・複製なし・
+  forwarder を表と比べない・JPYC の asset / 和 / scheme / feeReceiver・表にない network を断る / 落とさない・USDC の
+  asset / scheme / 期限 / ヘッダーの版 / 金額・価格の比較なし・価格を浮動小数で比べる・アダプタの確かめなし・q の
+  確かめなし・q を文字数で数える・IC_HOST・UPSTREAM_URL の形。
+
+### レビューの経過
+
+- 計画レビュー (Fable 5.2): 直してから進める。P0・P1 なし。P2 を全部入れた (maxTimeoutSeconds を v2 とヘッダーでも
+  確かめる・6 秒の上限をキャッシュの中に・要求ごとの複製・404 も保留・URL の確かめをアダプタより厳しくしない・
+  世代の規則の明文化)。Q1〜Q5 は設計どおり (取り直しは 1 回・理由は分ける・受取先を先に・5 秒・支払いなしでは q を
+  見ない)。
+- コードレビュー (Codex gpt-6.1-sol xHigh・読むだけ): 直してから。P0・P3 なし。
+  - P1 Arc の金額・ヘッダーの pin がキャッシュに入れたあとに走り、1 回の誤った応答で OpenPay が直しても 5 分 / 30 分
+    両方の rail が止まる (main は次の取得で戻る) → 入れる前に確かめるよう直し、誤った応答 → 直った応答で戻るテストを足した。
+  - P1 世代の確かめのあと、呼び出し側が再開する前に reset されると、要求は reset の前の条件で verify に進む → 直さない
+    (上の「既知の帰結」。main と同じで、relay が verify と settle で条件を比べて 409 で断るので請求されない。
+    進行中の購入を reset で止めると、他人が 409 を起こして購入を止められる)。
+  - P2 JPYC の複製のテストが入れ子の書き換えを見ていない (外側の展開だけでも通る) → 入れ子の値を書き換えて、ほかの
+    要求とキャッシュが変わらないことを確かめるようにした (USDC も同じ)。
+  - P2 README の 2 か所 (IC_IDENTITY_SEED がないとき・canister の質問の上限) が `502 upstream_error` のまま → 直した。
+  - golden の数え方 (388 → 407、変化 24・削除 13・追加 32) と、変化がすべて §23 で説明されていることを確かめた。
+- 修正差分の確認 (Codex): 出してよい。4 件とも直っている、または扱いが妥当。新しい指摘なし。
+- 最終監査 (Fable 5.2): 出してよい。P0〜P2 なし。本番の支払いなし 402 を新しい pin と突き合わせて全部通ること、pin の
+  定数が OpenPay の SDK 0.13.0 の guards.mjs と同じこと、Codex の P1 の扱いが妥当なこと (OpenPay の dualRailRelay は
+  verify と settle の両方で送られた条件を今の条件と比べて 409 を返す) を確かめた。P3 6 件を直した:
+  README の所要時間 (240 / 280 秒 → 260 / 290 秒)・2 回目の reset の枝のテストと記録 (`TERMS_READ_ATTEMPTS` を足し、
+  所要時間のテストもこの定数から数える)・flight の片付けと古い世代の保留のテスト・テストネットが本番でも通ることを
+  表に書く・OpenPay 側の変更で両方の rail が止まる条件を既知の帰結に書く・保留の期限を壁時計でも測る。

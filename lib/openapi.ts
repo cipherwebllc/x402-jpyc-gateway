@@ -16,6 +16,12 @@ const RETRY_AFTER_MS = 60_000;
 // OpenPay が保存する usdc.priceUsd の形 (USD の 10 進文字列)。
 const USD_PRICE = /^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/;
 
+// USD の 10 進文字列 (USD_PRICE の形) を、USDC の最小単位 (10^6) の整数の文字列にする。浮動小数を使わない。
+function usdcAtomic(price: string): string {
+  const [whole, fraction = ''] = price.split('.');
+  return (BigInt(whole) * 1_000_000n + BigInt(fraction.padEnd(6, '0'))).toString();
+}
+
 type ListingFields = { title?: unknown; description?: unknown; usdc?: { priceUsd?: unknown } };
 type ListingText = { title?: string; description: string; price: string };
 type ListingRead = { startedAt: number; ttlMs: number; listing: Promise<ListingText | null> };
@@ -47,6 +53,11 @@ async function readListing(config: SellerConfig): Promise<ListingText | null> {
   const price = usdc?.priceUsd;
   if (typeof price !== 'string' || !USD_PRICE.test(price) || !/[1-9]/.test(price)) return null;
   if (typeof description !== 'string' || !description) return null;
+  // 文書の価格は、買い手が実際に払う USDC の額と同じときだけ出す (maxAmountRequired の形は validateUsdcFace で確かめ済み)。
+  if (usdcAtomic(price) !== face.v1Accepts.maxAmountRequired) {
+    console.error('[openpay-x402] OpenAPI price does not match the USDC payment terms');
+    return null;
+  }
   return { ...(typeof title === 'string' && title ? { title } : {}), description, price };
 }
 

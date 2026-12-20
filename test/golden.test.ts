@@ -58,7 +58,7 @@ const repricedJpyc = jpycAccept({
   maxAmountRequired: '2010000000000000000',
   extra: { openpay: { ...split, merchantValue: '2000000000000000000' } },
 });
-const paidListing = { ...fx.listing, description: 'Consultation', usdc: { priceUsd: '0.05' } };
+const paidListing = { ...fx.listing, description: 'Consultation', usdc: { priceUsd: '1' } }; // the fixtures' USDC terms are 1,000,000 (1 USD)
 const arcAccept = (over: Json) => ({ ...fx.arcV2Accept, ...over });
 const arcExtra = (over: Json) => arcAccept({ extra: { ...fx.arcV2Accept.extra, ...over } });
 const badArcContract = fx.usdcFaceWithArc(arcExtra({ verifyingContract: fx.attacker }));
@@ -390,6 +390,9 @@ beforeEach(() => {
   // Only Date is faked: timers, AbortSignal.timeout and promise jobs stay real.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-15T00:00:00Z'));
+  // The monotonic clock (the 5-second hold on failed reads) follows w.at() jumps, and real time in between.
+  const realNow = performance.now.bind(performance);
+  vi.spyOn(performance, 'now').mockImplementation(() => realNow() + (Date.now() - T0));
   stubEnv(BASE_ENV);
 });
 
@@ -983,111 +986,89 @@ sequences('8. cache tiers', {
 const repricedListing = listingWith({ accepts: [repricedJpyc] });
 
 sequences('9. interleaved fetches', {
-  'discovery: an older 404 is overtaken by a newer success': seq('off', async (w) => {
+  // C3: concurrent requests share one read (single-flight), and a failed read (404 too) is held for 5 seconds.
+  // (Before C3 each request read on its own and the later-started read won; those scenarios were replaced.)
+  'discovery: a second request waits for the held read instead of reading again': seq('off', async (w) => {
+    const gate = hold();
+    w.replies({ discovery: [held(gate, json(fx.listing)), json(repricedListing)] });
+    const a = w.consult('A (discovery held)');
+    await w.reach(gate, a);
+    const b = w.consult('B (waits for the same read)');
+    gate.release();
+    await Promise.all([a, b]);
+    await w.consult('C afterwards (cached)');
+  }),
+  'discovery: a held read that answers 404 answers every waiting request, and the 404 is held': seq('off', async (w) => {
     const gate = hold();
     w.replies({ discovery: [held(gate, NOT_FOUND), json(fx.listing)] });
     const a = w.consult('A (discovery held, 404)');
     await w.reach(gate, a);
-    await w.consult('B (discovery answers first)');
+    const b = w.consult('B (waits for the same read)');
     gate.release();
-    await a;
-    await w.consult('C afterwards');
+    await Promise.all([a, b]);
+    await w.consult('C within 5 seconds (held, not read again)');
   }),
-  'discovery: a newer 404 overtakes an older success': seq('off', async (w) => {
-    const gate = hold();
-    w.replies({ discovery: [held(gate, json(fx.listing)), NOT_FOUND] });
-    const a = w.consult('A (discovery held, success)');
-    await w.reach(gate, a);
-    await w.consult('B (discovery 404 answers first)');
-    gate.release();
-    await a;
-    w.replies({ discovery: json(fx.listing) });
-    await w.consult('C afterwards');
-  }),
-  'discovery: an older success is overtaken by a newer repriced success': seq('off', async (w) => {
+  'discovery: a paid request waits for the read an unpaid request started': seq('off', async (w) => {
     const gate = hold();
     w.replies({ discovery: [held(gate, json(fx.listing)), json(repricedListing)] });
-    const a = w.consult('A (discovery held, original terms)');
+    const a = w.consult('A unpaid (discovery held)');
     await w.reach(gate, a);
-    await w.consult('B (repriced terms answer first)');
+    const b = w.consult('B paid JPYC (waits for the same read)', JPYC_PAID);
     gate.release();
-    await a;
-    await w.consult('C afterwards');
+    await Promise.all([a, b]);
   }),
-  'discovery: a paid request overtaken while its listing read is held': seq('off', async (w) => {
+  'discovery: a waiting request re-checks the shared listing under its own JPYC pin': seq('off', async (w) => {
     const gate = hold();
-    w.replies({ discovery: [held(gate, json(fx.listing)), json(repricedListing)] });
-    const a = w.consult('A paid JPYC (discovery held)', JPYC_PAID);
+    w.replies({ discovery: [held(gate, json(fx.listing))] });
+    const a = w.consult('A (discovery held, pinned to EXPECTED_RECIPIENT)');
     await w.reach(gate, a);
-    await w.consult('B unpaid (repriced terms answer first)');
+    w.env({ EXPECTED_RECIPIENT: fx.attacker });
+    const b = w.consult('B (EXPECTED_RECIPIENT changed, waits for the same read)');
     gate.release();
-    await a;
+    await Promise.all([a, b]);
   }),
-  'requirements: an older 404 is overtaken by a newer success': seq('base', async (w) => {
+  'requirements: a second request waits for the held read instead of reading again': seq('base', async (w) => {
+    const gate = hold();
+    w.replies({ requirements: [held(gate, faceReply(false)), repricedReply(false)] });
+    const a = w.consult('A (requirements held)');
+    await w.reach(gate, a);
+    const b = w.consult('B (waits for the same read)');
+    gate.release();
+    await Promise.all([a, b]);
+    await w.consult('C afterwards (cached)');
+  }),
+  'requirements: a held read that answers 404 answers every waiting request, and the 404 is held': seq('base', async (w) => {
     const gate = hold();
     w.replies({ requirements: [held(gate, NOT_FOUND), faceReply(false)] });
     const a = w.consult('A (requirements held, 404)');
     await w.reach(gate, a);
-    await w.consult('B (requirements answer first)');
+    const b = w.consult('B (waits for the same read)');
     gate.release();
-    await a;
-    await w.consult('C afterwards');
+    await Promise.all([a, b]);
+    await w.consult('C within 5 seconds (held, not read again)');
   }),
-  'requirements: a newer 404 overtakes an older success': seq('base', async (w) => {
+  'requirements: a waiting request re-checks the shared face under its own USDC pin': seq('base', async (w) => {
     const gate = hold();
-    w.replies({ requirements: [held(gate, faceReply(false)), NOT_FOUND] });
-    const a = w.consult('A (requirements held, success)');
+    w.replies({ requirements: [held(gate, faceReply(false))] });
+    const a = w.consult('A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)');
     await w.reach(gate, a);
-    await w.consult('B (requirements 404 answers first)');
+    w.env({ EXPECTED_USDC_RECIPIENT: fx.attacker });
+    const b = w.consult('B (EXPECTED_USDC_RECIPIENT changed, waits for the same read)');
     gate.release();
-    await a;
-    w.replies({ requirements: faceReply(false) });
-    await w.consult('C afterwards');
+    await Promise.all([a, b]);
   }),
-  'requirements: an older success is overtaken by a newer repriced success': seq('base', async (w) => {
-    const gate = hold();
-    w.replies({ requirements: [held(gate, faceReply(false)), repricedReply(false)] });
-    const a = w.consult('A (requirements held, original terms)');
-    await w.reach(gate, a);
-    await w.consult('B (repriced terms answer first)');
-    gate.release();
-    await a;
-    await w.consult('C afterwards');
-  }),
-  'a relay 409 resets the face while another request reads requirements': seq('base', async (w) => {
+  'a paid request waits for another request\'s held read, then re-reads after its relay 409': seq('base', async (w) => {
     const gate = hold();
     w.replies({
-      requirements: [held(gate, faceReply(false)), faceReply(false), repricedReply(false)],
+      requirements: [held(gate, faceReply(false)), repricedReply(false)],
       relayVerify: CONFLICT,
     });
     const a = w.consult('A unpaid (requirements held)');
     await w.reach(gate, a);
-    await w.consult('B paid, relay verify 409', BASE_V2_PAID);
+    const b = w.consult('B paid (waits for the same read, then relay verify 409)', BASE_V2_PAID);
     gate.release();
-    await a;
+    await Promise.all([a, b]);
     await w.consult('C unpaid afterwards');
-  }),
-  'discovery: the older request re-checks a newer listing applied under another JPYC pin': seq('off', async (w) => {
-    const gate = hold();
-    w.replies({ discovery: [held(gate, json(fx.listing)), json(listingWith({ accepts: [jpycSplit({ merchant: fx.attacker })] }))] });
-    const a = w.consult('A (discovery held, pinned to EXPECTED_RECIPIENT)');
-    await w.reach(gate, a);
-    w.env({ EXPECTED_RECIPIENT: fx.attacker });
-    await w.consult('B (EXPECTED_RECIPIENT changed, its listing answers first)');
-    gate.release();
-    await a;
-  }),
-  'requirements: the older request re-checks a newer face applied under another USDC pin': seq('base', async (w) => {
-    const gate = hold();
-    w.replies({
-      requirements: [held(gate, faceReply(false)), json(usdcFaceFor({ amount: fx.usdcAccept.maxAmountRequired, payTo: fx.attacker }))],
-    });
-    const a = w.consult('A (requirements held, pinned to EXPECTED_USDC_RECIPIENT)');
-    await w.reach(gate, a);
-    w.env({ EXPECTED_USDC_RECIPIENT: fx.attacker });
-    await w.consult('B (EXPECTED_USDC_RECIPIENT changed, its face answers first)');
-    gate.release();
-    await a;
   }),
   'discovery: a paid read answering after 4:59.999 is used, after 5:00.000 is too old': seq('off', async (w) => {
     const first = hold();
@@ -1143,7 +1124,9 @@ sequences('9. interleaved fetches', {
     await a;
     await w.consult('B unpaid at 30:00.000');
   }),
-  'a relay 409 reset supersedes a requirements read started just before it': seq('base', async (w) => {
+  // C3: a read started before a relay 409 reset is not handed to the request waiting for it; that request reads
+  // again in the new generation (here it joins the re-read the 409 started).
+  'a relay 409 reset during another request\'s read: the waiting request takes the re-read, not the older read': seq('base', async (w) => {
     const verify = hold();
     const read = hold();
     const refetch = hold();
@@ -1159,23 +1142,22 @@ sequences('9. interleaved fetches', {
     verify.release();
     await w.reach(refetch, b);
     read.release();
-    await a;
     refetch.release();
-    await b;
+    await Promise.all([a, b]);
     await w.consult('C unpaid afterwards');
   }),
-  'a relay 409 resets the face while another request\'s held read returns 404': seq('base', async (w) => {
+  'a relay 409 while another request\'s held read returns 404': seq('base', async (w) => {
     const gate = hold();
     w.replies({
-      requirements: [held(gate, NOT_FOUND), faceReply(false), repricedReply(false)],
+      requirements: [held(gate, NOT_FOUND), repricedReply(false)],
       relayVerify: CONFLICT,
     });
     const a = w.consult('A unpaid (requirements held, 404)');
     await w.reach(gate, a);
-    await w.consult('B paid, relay verify 409', BASE_V2_PAID);
+    const b = w.consult('B paid (waits for the same read: 404, so JPYC only)', BASE_V2_PAID);
     gate.release();
-    await a;
-    await w.consult('C unpaid afterwards');
+    await Promise.all([a, b]);
+    await w.consult('C unpaid afterwards (404 held)');
   }),
 });
 
@@ -1236,7 +1218,8 @@ cases('11. GET /openapi.json', {
   '200 with the listing title': api({ replies: { discovery: json({ ...paidListing, title: 'Listing title' }) } }),
   '200 with ADAPTER unset (defaults to coo-icp)': api({ env: { ADAPTER: undefined } }),
   '200 with ADAPTER=http': api({ env: { ADAPTER: 'http', UPSTREAM_URL: 'https://upstream.example/api' } }),
-  '200 with ADAPTER=http and UPSTREAM_URL=invalid-url': api({ env: { ADAPTER: 'http', UPSTREAM_URL: 'invalid-url' } }),
+  // C3: the same settings check as /api/consult (UPSTREAM_URL must be an absolute HTTP(S) URL).
+  '404 with ADAPTER=http and UPSTREAM_URL=invalid-url': api({ env: { ADAPTER: 'http', UPSTREAM_URL: 'invalid-url' } }),
   '200 with the Arc face served': api({ config: 'arc' }),
   '200 with the Arc face dropped (signing domain)': api({
     config: 'arc',
@@ -1436,5 +1419,60 @@ cases('15. JPYC status check after settle', {
       facilitatorSettle: json({ ...PENDING, transaction: SENT_TX }, 202),
       facilitatorStatus: json(MATCHED),
     },
+  },
+});
+
+// ---------------------------------------------------------------------------------------------
+// 16. C3: the adapter settings are checked before any terms are shown, the adapter's q limit, the new pins, and
+// /openapi.json only with a price that matches the USDC terms
+// ---------------------------------------------------------------------------------------------
+
+const BASE_PAID = signature(SIG_BASE);
+const ASCII_Q = (bytes: number) => `?q=${'a'.repeat(bytes)}`;
+const JAPANESE_Q = (chars: number) => `?q=${encodeURIComponent('あ'.repeat(chars))}`;
+const otherAsset = (() => {
+  const face = usdcFaceFor({ amount: fx.usdcAccept.maxAmountRequired });
+  const v2 = { ...face.v2Accept, asset: fx.attacker };
+  return {
+    ...face,
+    v1Accepts: { ...face.v1Accepts, asset: fx.attacker },
+    v2Accept: v2,
+    paymentRequiredHeader: b64({ x402Version: 2, resource: { url: fx.resource }, accepts: [v2] }),
+  };
+})();
+
+cases('16. C3 checks', {
+  'unpaid with an unknown ADAPTER: 500, OpenPay not asked': { config: 'base', env: { ADAPTER: 'other' } },
+  'unpaid for coo-icp without COO_CANISTER_ID: 500': { config: 'base', env: { COO_CANISTER_ID: undefined } },
+  'unpaid for coo-icp without IC_IDENTITY_SEED: 500': { config: 'base', env: { IC_IDENTITY_SEED: undefined } },
+  'unpaid for coo-icp with IC_HOST that is not a URL: 500': { config: 'base', env: { IC_HOST: 'icp-api.io' } },
+  'unpaid for coo-icp with an https IC_HOST: 402': { config: 'base', env: { IC_HOST: 'https://icp-api.io' } },
+  'unpaid for http without UPSTREAM_URL: 500': { config: 'base', env: { ADAPTER: 'http', UPSTREAM_URL: undefined } },
+  'unpaid for http with UPSTREAM_URL=invalid-url: 500': { config: 'base', env: { ADAPTER: 'http', UPSTREAM_URL: 'invalid-url' } },
+  'paid for coo-icp without COO_CANISTER_ID: 500, nothing verified': {
+    config: 'base', env: { COO_CANISTER_ID: undefined }, headers: BASE_PAID,
+  },
+  'HEAD unpaid with an unknown ADAPTER: 500': { config: 'base', env: { ADAPTER: 'other' }, handler: 'head' },
+  'paid Base v2, q of 4000 bytes: sold': { config: 'base', path: ASCII_Q(4000), headers: BASE_PAID },
+  'paid Base v2, q of 4001 bytes: 400 q_too_long before verify': { config: 'base', path: ASCII_Q(4001), headers: BASE_PAID },
+  'paid Base v2, 1333 Japanese characters (3999 bytes): sold': { config: 'base', path: JAPANESE_Q(1333), headers: BASE_PAID },
+  'paid Base v2, 1334 Japanese characters (4002 bytes): 400 q_too_long': { config: 'base', path: JAPANESE_Q(1334), headers: BASE_PAID },
+  'paid JPYC, q of 4001 bytes: 400 q_too_long before verify': { config: 'off', path: ASCII_Q(4001), headers: xPayment(fx.paymentHeader) },
+  'paid Base v2 for http (no q limit), q of 4001 bytes: sold': {
+    config: 'base', env: { ADAPTER: 'http', UPSTREAM_URL: 'https://upstream.example/api' }, path: ASCII_Q(4001), headers: BASE_PAID,
+  },
+  'unpaid, q of 4001 bytes: 402 (unpaid requests do not look at q)': { config: 'base', path: ASCII_Q(4001) },
+  'listing with an accept on an unsupported network: dropped from the 402, logged': {
+    config: 'base', replies: { discovery: json(listingWith({ accepts: [jpycAccept({ network: 'eip155:8217' }), fx.catalogAccept] })) },
+  },
+  'listing with payTo and forwarder both swapped: 500': {
+    config: 'base', replies: { discovery: json(listingWith({ accepts: [jpycAccept({ payTo: fx.attacker, extra: { openpay: { ...split, forwarder: fx.attacker } } })] })) },
+  },
+  'listing whose total is not the sum of the split: 500': {
+    config: 'base', replies: { discovery: json(listingWith({ accepts: [jpycAccept({ maxAmountRequired: '1020000000000000000' })] })) },
+  },
+  'USDC terms with another asset in v1, v2 and the header: 500': { config: 'base', replies: { requirements: json(otherAsset) } },
+  'openapi: 404 when the USDC price does not match the payment terms': {
+    config: 'base', handler: 'openapi', replies: { discovery: json({ ...paidListing, usdc: { priceUsd: '0.05' } }) },
   },
 });

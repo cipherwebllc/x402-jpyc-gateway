@@ -13,6 +13,7 @@ import { resetArcProblemLog, resetUsdcFaceCache } from '@/lib/usdcFace';
 import {
   OPENPAY, listing, merchant, paymentHeader, paymentSignatureFor, resource, resourceId, response, usdcFace,
   usdcMerchant, v2Accept, jpycPaymentHeader,
+  adapterEnv,
 } from './fixtures';
 
 vi.mock('@/lib/adapters', () => ({ selectedAdapter: vi.fn() }));
@@ -91,6 +92,7 @@ describe('OpenPay calls', () => {
     vi.stubEnv('MY_RESOURCE_ID', resourceId);
     vi.stubEnv('EXPECTED_RECIPIENT', merchant);
     vi.stubEnv('EXPECTED_USDC_RECIPIENT', usdcMerchant);
+    for (const [name, value] of Object.entries(adapterEnv)) vi.stubEnv(name, value);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     timeouts = [];
     calls = [];

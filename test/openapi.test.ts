@@ -14,11 +14,11 @@ import { GET } from '@/app/openapi.json/route';
 
 import {
   OPENPAY, arcV2Accept, attacker, listing, merchant, resource, resourceId, response, usdcFace,
-  usdcFaceWithArc, usdcMerchant,
+  usdcFaceWithArc, usdcMerchant, v2Accept,
 } from './fixtures';
 
 const description = 'Consultation';
-const paidListing = { ...listing, description, usdc: { priceUsd: '0.05' } };
+const paidListing = { ...listing, description, usdc: { priceUsd: '1' } }; // the fixtures' USDC terms are 1,000,000 (1 USD)
 const DISCOVERY = `${OPENPAY}/api/discovery/${resourceId}`;
 const REQUIREMENTS = `${OPENPAY}/api/x402/relay/requirements?resourceId=${resourceId}`;
 
@@ -120,7 +120,7 @@ describe('GET /openapi.json', () => {
               schema: { type: 'string', minLength: 1 },
             }],
             'x-payment-info': {
-              price: { mode: 'fixed', currency: 'USD', amount: '0.05' },
+              price: { mode: 'fixed', currency: 'USD', amount: '1' },
               protocols: [{ x402: {} }],
             },
             responses: {
@@ -226,6 +226,40 @@ describe('GET /openapi.json', () => {
       vi.stubGlobal('fetch', fetchFor({ listing: { ...paidListing, usdc: { priceUsd } } }));
 
       await expectUnavailable();
+    },
+  );
+
+  // C3: the price is published only when it equals the USDC amount (the fixtures' 1,000,000 = 1 USD), in integers.
+  it.each([['1'], ['1.0'], ['1.000000']])('publishes the listing price %j, which equals the USDC terms', async (priceUsd) => {
+    vi.stubGlobal('fetch', fetchFor({ listing: { ...paidListing, usdc: { priceUsd } } }));
+    const res = await GET();
+    expect(res.status).toBe(200);
+  });
+
+  it.each([['0.29', '290000'], ['0.07', '70000'], ['1.005', '1005000'], ['123.456789', '123456789']])(
+    'compares the price %j with %s in integers (no floating-point error)',
+    async (priceUsd, amount) => {
+      const v2 = { ...v2Accept, amount };
+      const face = {
+        ...usdcFace,
+        v1Accepts: { ...usdcFace.v1Accepts, maxAmountRequired: amount },
+        v2Accept: v2,
+        paymentRequiredHeader: Buffer.from(JSON.stringify({ x402Version: 2, resource: { url: resource }, accepts: [v2] })).toString('base64'),
+      };
+      vi.stubGlobal('fetch', fetchFor({ face, listing: { ...paidListing, usdc: { priceUsd } } }));
+      const res = await GET();
+      expect(res.status).toBe(200);
+    },
+  );
+
+  it.each([['0.05'], ['0.999999'], ['1.000001'], ['10'], ['0.1']])(
+    'returns 404 and logs a fixed line for the listing price %j, which does not equal the USDC terms',
+    async (priceUsd) => {
+      vi.stubGlobal('fetch', fetchFor({ listing: { ...paidListing, usdc: { priceUsd } } }));
+      await expectUnavailable();
+      expect(console.error).toHaveBeenCalledExactlyOnceWith(
+        '[openpay-x402] OpenAPI price does not match the USDC payment terms',
+      );
     },
   );
 
