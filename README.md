@@ -9,11 +9,11 @@
 - `http` — **任意の JSON API** に中継 (コード変更ゼロの課金化)
 - `coo-icp` (既定) — Internet Computer の coo-icp canister (0.7.0 以降の `send_message`) に中継。[動作確認済み](https://open-pay.jp/discovery)
 
-決済の実体 (署名検証・オンチェーン決済・手数料分割) は OpenPay のファシリテーターが行い、このゲートウェイは鍵もお金も持ちません。
+決済の実体 (署名検証・オンチェーン決済・手数料分割) は OpenPay のファシリテーターが行い、このゲートウェイは決済用の秘密鍵も資金も持ちません (coo-icp の呼び出しにだけ、秘密の seed から作る identity を使います)。守れることと守れないことは、下の「守れること・守れないこと」の節にまとめています。
 
 ## 5 分クイックスタート — 既存 API を課金化する (`http` アダプタ)
 
-1. 上の **Deploy with Vercel** を押し、`ADAPTER=http`・`UPSTREAM_URL=<あなたの JSON API>` を設定します。初回で URL と出品 ID が未確定なら、仮の値として `MY_RESOURCE_URL=https://placeholder.invalid/api/consult`・`MY_RESOURCE_ID=pending-listing`・`EXPECTED_RECIPIENT=pending-wallet` を入力してデプロイします。**この段階は設定エラーになるのが正常で、`/` を含む全ルートは 500 になります。**
+1. 上の **Deploy with Vercel** を押し、`ADAPTER=http`・`UPSTREAM_URL=<あなたの JSON API>` を設定します。初回で URL と出品 ID が未確定なら、仮の値として `MY_RESOURCE_URL=https://placeholder.invalid/api/consult`・`MY_RESOURCE_ID=pending-listing`・`EXPECTED_RECIPIENT=pending-wallet` を入力してデプロイします。**この段階は設定エラーになるのが正常で、API (`/api/consult`・`/openapi.json`) は 500 になります** (Vercel では、事前に作られた `/` のページだけは表示されることがあります)。
 2. Vercel に表示された実際のデプロイ先 URL に `/api/consult` を付け、[open-pay.jp/discovery](https://open-pay.jp/discovery) で自分の出品として URL と価格 (JPYC 整数) を登録します。OpenPay の掲載プローブはこの段階の 500 を判定不能として扱うため、出品 ID を取得できます。
 3. Vercel の Environment Variables で `MY_RESOURCE_URL=<登録した実 URL>`・`MY_RESOURCE_ID=<自分の出品 ID>`・`EXPECTED_RECIPIENT=<自分の JPYC 受取ウォレット>` に置き換え、再デプロイします。USDC も販売する場合だけ `EXPECTED_USDC_RECIPIENT` を設定します。
 
@@ -27,7 +27,7 @@
 
 ## セットアップ
 
-Node.js 20.9 以降を使用します。
+Node.js 20.19 以降 (22 系なら 22.13 以降) を使用します。本番 (Vercel) と同じ 24 系を推奨します。
 
 ```sh
 npm install
@@ -50,13 +50,13 @@ npm run dev
 | `IC_IDENTITY_SEED` | `coo-icp` 時 | ランダムな秘密値。ここから canister を呼ぶ identity (Ed25519) を 8 個、決定的に作ります。coo-icp は匿名の呼び出しを受け付けないので、未設定だと支払いの有無によらず `500 accepts_unavailable` を返し、決済条件を見せません。値を知る人はゲートウェイの会話を読めるので、公開しないこと |
 | `UPSTREAM_URL` | `http` 時 | JSON を返す上流 API URL |
 
-必須設定の欠落、出品 ID の前後の空白、不正な受取アドレスは、起動時に `OpenPay seller gate: ...` でまとめて報告します。受取先にゼロアドレスや既知の burn アドレス (`0x000000000000000000000000000000000000dEaD`、`0xdead000000000000000000000000000000000000`) は指定できません。設定エラー中は `/` を含む全ルートが利用できません。
+必須設定の欠落、出品 ID の前後の空白、不正な受取アドレスは、起動時に `OpenPay seller gate: ...` でまとめて報告します。受取先にゼロアドレスや既知の burn アドレス (`0x000000000000000000000000000000000000dEaD`、`0xdead000000000000000000000000000000000000`) は指定できません。設定エラー中は API (`/api/consult`・`/openapi.json`) を利用できません。
 
 本番が main の変更を自動デプロイする場合は、**merge 前に** `MY_RESOURCE_ID` と `EXPECTED_RECIPIENT` が実際の自分の出品・ウォレットの値になっていることを確認してください。既存の USDC 販売を維持する場合は `EXPECTED_USDC_RECIPIENT` も先に設定します。未設定なら更新後は JPYC のみになります。
 
 受取先を変更するときは、OpenPay 側の登録と対応する `EXPECTED_RECIPIENT` / `EXPECTED_USDC_RECIPIENT` を揃えて更新し、再デプロイしてください。切替途中は pin 不一致による 500 を想定してください。
 
-`http` アダプタは `UPSTREAM_URL` に `q` クエリを付けて GET し、その JSON を返します。coo-icp は `send_message` の回答を `{ "answer": "..." }` として返します。
+`http` アダプタは `UPSTREAM_URL` に `q` クエリを付けて GET し、その JSON を返します (通信と JSON の読み取りは 30 秒で打ち切り、未課金の `502 upstream_error` にします)。coo-icp は `send_message` の回答を `{ "answer": "..." }` として返します。
 
 coo-icp は 0.7.0 で `chat` を削除しました。このゲートウェイは 0.7.0 以降の canister だけに対応します (それより前の canister には使えません)。
 
@@ -108,11 +108,11 @@ OpenPay は毎時自動で再検証します。確定した違反が 3 回連続
 
 ## USDC (Base) 併売と x402 Bazaar 掲載
 
-OpenPay 側で `MY_RESOURCE_ID` の出品の USDC 面を有効化し、OpenPay 側 USDC 面に登録した受取先と `EXPECTED_USDC_RECIPIENT` が一致することを確認して再デプロイします。JPYC と同じ受取先なら同じアドレスを設定できます。ゲートは v1・v2・厳密な base64 検査を通った `PAYMENT-REQUIRED` ヘッダ内の全受取先と、network・asset・scheme・amount の整合性を検証してから USDC 面を提示します。
+OpenPay 側で `MY_RESOURCE_ID` の出品の USDC 面を有効化し、OpenPay 側 USDC 面に登録した受取先と `EXPECTED_USDC_RECIPIENT` が一致することを確認して再デプロイします。JPYC と同じ受取先なら同じアドレスを設定できます。ゲートは v1・v2・厳密な base64 検査を通った `PAYMENT-REQUIRED` ヘッダ内の全受取先と、network・asset・scheme・amount の整合性を検証してから USDC 面を提示します。あわせて、asset が network ごとの USDC (Base・Base Sepolia) であること、scheme が `exact`、金額が正の整数、`maxTimeoutSeconds` が正の整数で v1・v2・ヘッダーで同じ値、ヘッダーの `x402Version` が 2 であることも確かめます。合わなければ JPYC も含めて `500 accepts_unavailable` です (OpenPay が直すまで売れません)。
 
 `EXPECTED_USDC_RECIPIENT` が未設定または空なら USDC 面を取得・提示せず、USDC 支払いも受け付けません。JPYC だけで販売する場合はこの変数を空にしてください。`MY_RESOURCE_ID` と `EXPECTED_RECIPIENT` は JPYC のみの場合も必須です。
 
-デプロイ後、次の確認で 402 本文の `accepts` が JPYC、USDC の順に 2 件あり、`PAYMENT-REQUIRED` ヘッダも返ることを確認します。
+デプロイ後、次の確認で 402 本文の `accepts` に、JPYC の条件に続いて Base USDC の条件があり、`PAYMENT-REQUIRED` ヘッダも返ることを確認します。
 
 ```sh
 curl -i "$MY_RESOURCE_URL"
@@ -187,7 +187,7 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 | `502 settlement_pending` | OpenPay が 202 を返した。JPYC では、OpenPay が送った決済の確定を待ちきれなかったときのほか、同じ支払いがすでに使われていたときや、同じ支払いの決済が別に進んでいるときも 202 になります。**回答は返しません。** 請求されている (これから請求される) ことがあるので、払い直さないでください。OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それを `X-PAYMENT-RESPONSE` (`PAYMENT-SIGNATURE` で払ったときは `PAYMENT-RESPONSE` も) に入れます。取引ハッシュは OpenPay が入れたときだけあり、空 (`null`) のこともあります | 請求されうる |
 | `500 settlement_unknown` | 決済の結果が分からない (OpenPay の応答なし・5xx・リダイレクトなどその他の状態・200 でも本文が成功とも失敗とも読めない)。**回答は返しません。** | 分からない |
 
-JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わせます (verify が予約の token を返した要求だけ)。OpenPay が「この要求の settle が送った取引で決済された」(`reservation: 'matched'`) と答えたら、`200` と回答を返します。領収ヘッダー (`X-PAYMENT-RESPONSE`) は `{ success: true, transaction, network, payer }` だけです (OpenPay の署名つき領収は付きません)。settle の終わりから 2・5・10 秒おいて最大 3 回聞き、確かめられなければ上の 2 つのどちらかを返します。そのぶん、応答が最大 50 秒ほど遅れます。
+JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わせます (verify が予約の token を返した要求だけ)。OpenPay が「この要求の settle が送った取引で決済された」(`reservation: 'matched'`) と答えたら、`200` と回答を返します。領収ヘッダー (`X-PAYMENT-RESPONSE`) は `{ success: true, transaction, network, payer }` だけです (OpenPay の署名つき領収は付きません)。各問い合わせの前に 2・5・10 秒待って最大 3 回聞き (応答がすぐ返れば、settle の終わりからおよそ 2・7・17 秒後)、確かめられなければ上の 2 つのどちらかを返します。問い合わせを始めるのは settle の終わりから 30 秒以内、かつ要求を受けてから 270 秒以内だけで、1 回は 20 秒で打ち切ります。そのぶん、応答が最大 50 秒ほど遅れます。
 
 最後の 2 つ (JPYC で状態を確かめられなかったときも含む) は、買い手が請求されたのに回答を受け取れないことがあります。ゲートウェイは回答を保存しないので、渡し直せません (共有ストアが必要で、未対応です)。この 2 つはサーバーログに `settle pending, content not delivered` / `settle outcome unknown, content not delivered` として残ります (時刻・rail・HTTP の状態だけで、支払いの中身・支払い者・取引ハッシュは残しません)。JPYC で状態を問い合わせたときは、その前に `status check did not confirm settlement (jpyc, <理由>)` も残ります。問い合わせで確かめて回答を渡せたときは、`settle pending, settled per status check (jpyc)` / `settle outcome unknown, settled per status check (jpyc)` が残ります (こちらは回答を渡し済みなので、対応は要りません)。買い手から問い合わせがあったら、次のように確かめて、個別に対応してください。買い手が取引ハッシュを持っているのは、JPYC の `502 settlement_pending` で OpenPay がその値を入れたときだけです (`X-PAYMENT-RESPONSE` の `transaction`)。`500 settlement_unknown` には領収ヘッダーが付かないので、支払い者のアドレスと時刻で探します。見つからないときも、すぐに「請求されていない」とは答えないでください (確定が遅れていることや、探し方が合っていないことがあります)。
 
@@ -203,7 +203,7 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 
 - 予約は、決済 (settle) を送る前に終わったとき (verify が通らない・OpenPay が答えない・上流が失敗した) には外します。請求していないので、同じ支払いで出直せます。上流が時間切れのときは、上流の呼び出しが実際に終わってから外します。
 - 決済を送ったら、結果にかかわらず支払いの有効期限まで (長くても 8 日) 残します。決済を断られた (402) あとに同じ支払いを送っても 409 になるので、新しい支払いで出し直してください。上流が 125 秒で時間切れになった (502) あとも、上流の呼び出しが終わるまでは 409 になります (どちらも請求はありません)。
-- 有効期限を過ぎたあとや、サーバーが再起動したあとは予約を覚えていません。決済の結果が分からなかった (`502 settlement_pending` / `500 settlement_unknown`) 支払いを期限のあとに送り直すと、決済条件つきの 402 になります。払い直す前に、最初の支払いが決済されたかを確かめてください。
+- 期限で忘れるのは、決済を送ったあとに残した予約だけです (処理中の予約は期限を過ぎても残し、上流の時間切れでは呼び出しが実際に終わってから外します)。サーバーが再起動すると、予約はすべて失われます。決済の結果が分からなかった (`502 settlement_pending` / `500 settlement_unknown`) 支払いを期限のあとに送り直すと、決済条件つきの 402 になります。払い直す前に、最初の支払いが決済されたかを確かめてください。
 - 予約の鍵は OpenPay の SDK と同じです。JPYC は支払い者・intentSalt・有効期限と出品の分割の条件です。USDC は network・asset (出品者が確かめた条件から取ります)・支払い者・nonce なので、同じ nonce を v1 と v2 で送っても 1 つの支払いです。
 
 この仕組みで**守れないこと**:
@@ -213,17 +213,38 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 - JPYC で払い直さずに再試行するときは、同じ URL (同じ `q`) で送ってください。facilitator は最初に verify した URL に支払いを結びつけます。
 - 資金のあるウォレットが新しい署名を作り続ければ、上流を失敗させたまま何度でも呼べます (予約は同じ署名の使い回ししか止めません)。これを抑えられるのは、Vercel の WAF のレート制限だけです。
 
+## 守れること・守れないこと
+
+このゲートウェイは、OpenPay (facilitator・relay・その記録) の答えを信じて動きます。署名やチェーンを自分では確かめず、settle の成功と状態の問い合わせの `matched` をそのまま信じます。OpenPay が誤ったり乗っ取られたりすれば、回答をただで渡すことも、買い手が請求だけされることも起こりえます。下の表はその前提の上での話です。テストと支払いなしの 402 の比較で確かめたもので、実際の購入では各 rail とも確かめきれていません。対応するコードと設計は [docs/DESIGN.md](docs/DESIGN.md) §24 の表にあります。
+
+| 何を | 誰を守るか | 守れるか | 理由・代わりの手段 |
+|---|---|---|---|
+| 出品者の取り分の宛先・forwarder・トークン・チェーン | 出品者 | 守れる | OpenPay の出品がほかの値に書き換えられても、その条件では売りません (pin) |
+| 価格・取り分と手数料の比率・feeReceiver の値 | 出品者 | 守れない | 固定しません。価格は出品者が OpenPay で決め、比率と feeReceiver は OpenPay の facilitator が照合します。JPYC の支払いの期限、USDC の `resource` と `extra` も確かめていません |
+| 上流が失敗したら決済しない | 買い手 | 守れる | 上流のあとに settle します (失敗は未課金の 502) |
+| settle が進行中・結果不明なら回答を渡さない | 出品者 | 守れる | 回答を渡すのは settle の成功か、JPYC で OpenPay が `matched` と答えたときだけです |
+| 請求されたのに回答なし | 買い手 | 守れない | settle が進行中・不明で、状態の問い合わせでも確かめられなかったとき (応答が失われた・token を受け取れなかった・送った取引の revert や置き換え・最後の問い合わせより遅い確定) に起こりえます。回答を保存しないので渡し直せません (共有ストアが要る・未対応)。上の「応答の一覧」の手順で確かめて個別に対応します |
+| 同じ支払いで上流が 2 回動く | 出品者 | 1 つのインスタンスの中だけ守れる | 予約はプロセスの中だけです。別のインスタンスに届いた同じ支払いは、同じ `q` なら上流が 2 回動き、回答の受け渡しだけが 1 回に収まります (JPYC)。別の `q` を断れるのは、OpenPay の KV に記録が残って読めたときだけです |
+| 上流がただで動く | 出品者 | 守れない | 上流は決済の前に動くので、上流が失敗したときや、上流のあと settle が断られたときは、請求なしで上流が動いたことになります。資金のあるウォレットが新しい署名を作り続ければ、これを何度でも起こせます。効くのは Vercel WAF のレート制限だけで、Deploy ボタンで建てた場合は入っていません (出品者がダッシュボードで入れる) |
+| 払えない売り物に署名させない | 買い手 | 設定の欠けは守れる | アダプタの設定が欠けていれば 402 を見せません。長すぎる `q` は、署名のあと OpenPay に送る前に `400 q_too_long` で断ります (請求なし) |
+| 質問・回答・支払いデータを記録しない | 買い手 | このアプリの記録では守れる | `q` は URL のクエリとして OpenPay・上流に届き、プラットフォームのアクセスログにも残りえます (下の「プライバシー」) |
+| Arc の 1 件ずつの入金 | 出品者 | 確かめられない | 売上は Gateway 残高にまとめて入ります |
+| テストネットの条件 | 出品者 | 本番でも通る | Polygon Amoy・Base Sepolia の条件は本番でも受け付けます (買い手の損はありません) |
+| `X-Powered-By` を出さない・`X-Content-Type-Options: nosniff` | — | 守りとして数えない | 衛生のための設定です |
+
 ## プライバシー
 
-このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・上流の失敗・OpenPay の検証や決済の結果が得られなかったことについて、固定の理由 (と rail の名前、HTTP の状態) だけをサーバーログに記録します。ログとエラーレスポンスに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は含めません。全レスポンスは `Cache-Control: no-store` です。
+このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・上流の失敗・OpenPay の検証や決済の結果が得られなかったことについて、固定の理由 (と rail の名前、HTTP の状態) だけをサーバーログに記録します。ログとエラーレスポンスに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は含めません。API の応答 (`/api/consult`・`/openapi.json`) はすべて `Cache-Control: no-store` です。
 
 ただし、構造上 `q` はリソース URL のクエリとして OpenPay に、また上流（coo-icp または `UPSTREAM_URL`）に届きます。Vercel などのプラットフォームアクセスログにも記録される可能性があります。このリポジトリだけでそれら外部ログを制御することはできません。
 
 ## 検証
 
 ```sh
-npx tsc --noEmit
-npx eslint .
-npx vitest run
-npx next build
+npm run typecheck   # next typegen で型を作ってから tsc --noEmit (clone 直後でも通ります)
+npm run lint
+npm test
+npm run build
 ```
+
+`next-env.d.ts` は Next.js が作り直すファイルなので、git では追跡しません (Next.js 16 の推奨)。
