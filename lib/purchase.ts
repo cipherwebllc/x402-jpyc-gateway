@@ -392,7 +392,7 @@ async function sell(
     case 'rejected':
       return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
     case 'pending':
-      // 決済される見込みなので 402 にしない (402 は「もう一度払って」の意味になり、二重払いを招く)。
+      // 請求済みか、これから請求されることがあるので 402 にしない (402 は「もう一度払って」の意味になり、二重払いを招く)。
       logFailure('settle pending, content not delivered', rail, settleReply);
       return jsonResponse(
         502,

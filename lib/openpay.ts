@@ -82,7 +82,10 @@ export function verifyOutcome({ status, body }: OpenPayReply): VerifyOutcome {
 
 export type SettleOutcome =
   | { kind: 'settled'; receipt: Record<string, unknown> }
-  /** 202: 同じ支払いの決済が進行中。決済される見込みなので、払い直しを求めてはいけない。 */
+  /**
+   * 202: 送った決済の確定待ち・同じ支払いの決済が別に進んでいる・すでに使われていた (OpenPay が冪等の記録の障害を
+   * 重複に倒したときは送っていない)。請求済みか、これから請求されることがあるので、払い直しを求めてはいけない。
+   */
   | { kind: 'pending'; receipt: Record<string, unknown> | null }
   /** OpenPay が決済を断った。請求されていない。 */
   | { kind: 'rejected'; reason: string | undefined }

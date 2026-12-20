@@ -1072,7 +1072,8 @@ settle (`settleOutcome`):
   見分けるには理由の一覧をこちらに持つ必要があり、OpenPay 側で理由が増えたときに「請求していない」と
   誤って言う危険のほうが大きい (計画レビューの裁定 R3)。
 - 202 は facilitator が「送信済みだが未確定」のとき、または同じ支払いの settle が先に進んでいるときに返す。
-  どちらも決済される見込みがあるので、払い直しを求めない。settle の本文が JSON のオブジェクトとして読めたときは、
+  同じ支払いがすでに使われていたときや、冪等の記録の障害を重複として安全側に倒したとき (送信していない) も 202 に
+  なる。どれも請求済みか、これから請求されることがあるので、払い直しを求めない。settle の本文が JSON のオブジェクトとして読めたときは、
   それを `X-PAYMENT-RESPONSE` (v2 では `PAYMENT-RESPONSE` も) に入れて返し、買い手が照合できるようにする。
   本文が読めなければ領収ヘッダーは付けない。取引ハッシュ (`transaction`) は OpenPay が入れたときだけあり、
   `null` のこともある。
@@ -1133,7 +1134,17 @@ HTTP の状態だけ。q・回答・支払いのヘッダー・ウォレット�
 | `verify not sent or refused by OpenPay (unexpected error)` / `settle …` | verify / settle の前後で、sellerPins が理由を記録していない例外。OpenPay に送る前か、relay が 409 で断ったあとの取り直しで起きる (どちらも請求なし) |
 
 settle の 2 種類 (pending / unknown) は、買い手が請求されたのに回答を受け取っていない可能性がある。運用者が
-OpenPay の管理画面と突き合わせるきっかけになる。
+入金を確かめるきっかけになる。記録には支払い者も取引ハッシュも残さない。買い手が取引ハッシュを持つのは JPYC の 202 で
+OpenPay が値を入れたときだけ (`500 settlement_unknown` には領収ヘッダーがなく、USDC の relay は 202 を返さない) なので、
+多くは支払い者のアドレスと時刻で探す。
+
+- JPYC: forwarder コントラクトを通る (`receiveWithAuthorization` で買い手から受け取り、受取先と手数料の受取先へ送って
+  `Settled` を出す: OpenPay の `contracts/src/Eip3009Forwarder.sol`)。受取アドレスへの入金の送り手は forwarder なので、
+  支払い者から forwarder への取引を開いて、同じ取引に受取アドレスへの送金があるかを見る。
+- Base: 支払い者から受取アドレスへの直接の入金をブロックエクスプローラーで見る。
+- Arc: 売上は受取アドレスの Gateway 残高にまとめて入り、`transaction` は Circle Gateway の受付番号。残高はアドレス
+  ごとの合計 (OpenPay が読むのも `balance` / `pendingBatch` だけ) なので、ほかの購入・引き出し・反映の遅れと混ざり、
+  1 件の購入が決済されたかを言い切る手段はいまのところない (残高は目安)。
 
 ### golden テストの変更
 
@@ -1190,7 +1201,8 @@ rail の不一致でも返ること、README の 503 / 500 `settlement_unknown` 
 
 - 同じ支払いを同時に何度も送ると、上流がその回数だけ動く (settle は 1 回)。→ C2 (§21)
 - `maxDuration` の明示と、支払いの有効期限に対する上流の所要時間の確認。→ C2 (§21)
-- settle が 202 のときに、OpenPay に状態を問い合わせて確定を待つこと。→ C2b (§21 の「やっていないこと」)
+- settle が 202 のときに、OpenPay に状態を問い合わせて確定を待つこと。→ C2b (§21 の「やっていないこと」)。
+  → 見送った (§22)。
 - 決済条件のキャッシュのまとめ読みと、失敗の直後に読み直さない仕組み。→ C3
 
 ## 21. フェーズ C2: 支払いの予約・上流の時間切れ・settle の本文の大きさ (2026-11-16)
@@ -1312,7 +1324,7 @@ verify の 200 の本文の `reservationToken` が `^[A-Za-z0-9_-]{1,71}$` に�
 
 | 守れないこと | 理由・代わり |
 |---|---|
-| Vercel の別のインスタンスに届いた同じ支払い | 予約はプロセスの中だけ。共有ストアが要る (未対応)。JPYC も上流の 2 回目は止められない: 2 回目の verify も (token なしで) 通り、同じ resource の settle は facilitator が同じ決済として通す (Fable の指摘)。だから同じ URL の使い回しは上流が 2 回動く。ただし回答を渡すのは 1 回: OpenPay origin/main では、使用済みの authorization (`forwarderRecover`) と重複した送信 (`relayBroadcast`) を「進行中」として 202 を返すので、2 回目はこちらが 502 `settlement_pending` にする (Codex の確認)。別の `q` の使い回しは facilitator が最初に verify した resource と合わないので決済されない (それでも上流は 1 回ただで動く)。ただしこれは facilitator が verify のときに記録を残せたときだけで、記録は OpenPay 側の KV に頼る (verify は KV の失敗を飲み込み、settle は記録がなければ既存の冪等性と nonce の確かめに任せる)。Base は relay 側にも同じ仕組みがない。Arc は relay の pending の印が 15 分止める |
+| Vercel の別のインスタンスに届いた同じ支払い | 予約はプロセスの中だけ。共有ストアが要る (未対応)。JPYC も上流の 2 回目は止められない: 2 回目の verify も (token なしで) 通り、同じ resource の settle は facilitator が同じ決済として通す (Fable の指摘)。だから同じ URL の使い回しは上流が 2 回動く。ただし回答を渡すのは 1 回: OpenPay origin/main では、使用済みの authorization (`forwarderRecover`) と重複した送信 (`relayBroadcast`) を「進行中」として 202 を返すので、2 回目はこちらが 502 `settlement_pending` にする (Codex の確認)。別の `q` の使い回しは、facilitator の verify が最初に verify した resource と合わないとして断る (`reservation_invalid`) ので、上流も動かず決済もされない (OpenPay origin/main 300642b7 の `app/api/facilitator/verify/route.ts` で確認。C2 の時点では「上流は 1 回ただで動く」と書いていたのを §22 で直した)。ただしこれは facilitator が verify のときに記録を残し、読めたときだけで、記録は OpenPay 側の KV に頼る (verify は KV の失敗を飲み込み、settle は記録がなければ既存の冪等性と nonce の確かめに任せる。記録がない・読めないときは、別の `q` でも verify が通って上流が動く)。Base は relay 側にも同じ仕組みがない。Arc は relay の pending の印が 15 分止める |
 | 資金のあるウォレットが新しい署名を作り続けること | 予約は同じ署名の使い回ししか止めない。上流を失敗させ続ければ、上流はただで動く。抑えられるのは Vercel の WAF のレート制限だけ (計画の N2 / R12。持ち主の作業) |
 | JPYC の再試行で URL を変えること | facilitator は最初に verify した resource に支払いを結びつける。払い直さずに再試行するときは同じ URL (同じ `q`) で |
 | 買い手の時計が大きく遅れていること | Base の支払いの期限は 300 秒なので、署名から届くまでに 145 秒より長くかかると 402 `insufficient_validity_window` |
@@ -1324,7 +1336,7 @@ verify の 200 の本文の `reservationToken` が `^[A-Za-z0-9_-]{1,71}$` に�
 
 - **C2b (C2 のあとの別の PR):** settle が 202 か結果不明のとき、JPYC だけ facilitator の status に問い合わせる
   (3 回まで・30 秒以内・要求の開始から 270 秒を超えない。`state: 'settled'` のときだけ結果を変える。`unused` は
-  「請求されていない」ではないので 402 にしない。relay には status がない)。
+  「請求されていない」ではないので 402 にしない。relay には status がない)。→ 見送った (§22)。
 - アダプタごとに上流の上限を変えること (http は 35 秒など)。1 つの定数のほうが期限の窓の規則が簡単なので、しない。
 - 予約の鍵が作れることの確かめのうち、USDC の条件の側 (network と asset) は、`validateUsdcFace` と `arcFaceProblem` が
   すでに保証しているので外れない (型を絞るための確かめで、守りとしては数えない)。
@@ -1384,3 +1396,64 @@ golden にない、買い手に見える変化: USDC (Base / Arc) の支払い�
   条件は「残り 155 秒以上を 2 回」) を直した。
 - 最終監査 (Fable 5.2): 出してよい (文書と PR の本文の直しのみ)。別の `q` の照合は facilitator が記録を残せたときだけ・
   時間切れの 502 のあとの 409・アダプタの期限のテストは定数の関係だけ・期限のあとと再起動のあとの再送、を書き足した。
+
+## 22. フェーズ C2b: 決済の状態の問い合わせは見送り・文書の直し (2026-12-20)
+
+### 決めたこと
+
+- JPYC の settle が 202 か結果不明のとき、OpenPay の `POST /api/facilitator/status` に問い合わせ、`settled` なら
+  回答を渡す案 (§21 の「やっていないこと」) は、**入れない** (持ち主の判断、2026-12-20)。応答は C2 のまま
+  (`502 settlement_pending` / `500 settlement_unknown`、回答は渡さない)。
+- 文書の誤りを 3 つ直す: 「OpenPay の管理画面の売上と突き合わせて」(そのような画面を前提にしていた。代わりに、
+  rail ごとの入金の確かめ方を書いた: JPYC は forwarder 経由・Base は直接・Arc は Gateway 残高で 1 件ずつは言い切れない)、
+  202 の意味 (OpenPay が送った決済の確定待ちだけではない)、§21 の表の「別の `q` の使い回しでも上流は 1 回ただで動く」
+  (OpenPay が予約を読めるときは verify が断るので、上流は動かない)。
+
+### なぜ入れないか
+
+突き合わせた先: OpenPay origin/main 300642b7。
+
+- status の `settled` は「この authorization が、この分割の条件で決済された」ことの確認で、どの resource (`q`) の
+  ための、どの settle が送った決済かは確かめない (`lib/x402/facilitatorStatus.ts`。nonce にも resource は入らない)。
+- 「この要求の verify が予約の token を受け取った」かつ「settle の 202 に取引番号がある (または結果不明)」に絞る案も
+  作ったが、ほかの要求・経路の送信を自分のものと取り違える道が残る (Codex の計画レビュー 2 回目):
+  - 同じ支払い・同じ `q` を別のインスタンスに 2 本送り、token を持たない方が先に settle すると、そちらは普通に 200 で
+    回答を受け取る。token を持つ方の settle が、先の送信の取引番号が記録されたあと、確定する前に使用済みの確かめを
+    通ると、予約の consume が「再送」になって先へ進み、冪等の重複として先の送信の取引番号つきの 202 になる
+    (`relayBroadcast.ts`。確定したあとなら、使用済みとして取引番号なしの 202 になる: `forwarderRecover.ts`)。status は
+    `settled` なので、回答が 2 回渡る。いまは 2 本目が 502 で、回答は 1 回。
+  - 予約を作らない入口 (verify を呼ばない facilitator の settle・relay の recover) で先に送られ、まだ確定していない
+    支払いを持ち込むと、こちらの要求が予約を作って token を得て、settle は先の送信の取引番号つきの 202 を返す。recover と facilitator は
+    入口をまたぐ冪等の鍵を共有し、recover が記録した取引番号を facilitator の重複が受け取る (`relayGuards.ts` の
+    `makeRecoverIdempotency`、OpenPay のテストも固定している)。先の経路で何かを渡していれば、同じ受取先・同じ金額・
+    同じ手数料の分割のときに、1 回の支払いで 2 回渡る。
+  - OpenPay の予約の KV が読めない・記録がない・壊れているときは、予約の照合そのものが飛ばされる。
+- 別の `q` の使い回しは OpenPay の予約が断る (resource はクエリ込みの URL。`lib/listing.ts` の `acceptsFor`)。だから
+  穴は「同じ `q` の 2 回目」「ほかの経路との二重」「OpenPay 側の障害」に限られる。それでも、支払いの道に分かっている
+  穴を足さない。実購入はまだなく、救える買い手がどれだけいるかも分からない。
+- 条件を絞ったぶん、救えない正当な場面もある (Codex): 上流の失敗のあとの再試行 (OpenPay の予約は残り、token は
+  再発行されない)、自分の送信が revert して別の送信が先に通った、すでに採掘された重複 (取引番号なしの 202)。
+
+### 根本の直し方 (OpenPay への依頼)
+
+facilitator の settle が実際に送信を引き受けたとき (token の一致する予約を自分で consume し、冪等の鍵を自分で
+取れたとき)、その送信の取引 (と、relayer が同じ取引 nonce で置き換えた取引) と予約 (token と resource) の対応を
+保存し、status が token を受け取って、その記録した取引で確定したときだけ「この予約の決済」と答える。同じ
+authorization を別の取引が実行して確定したとき (いまの status は、それも探して `settled` と答える:
+`facilitatorStatus.ts`) は、この予約の決済とは答えない。入ったら、この案を作り直す。計画レビューで固まった点は
+次のとおり。
+
+- 待ちの間合いは 2・5・10 秒。settle の終わりから 30 秒・要求の開始から 270 秒を過ぎたら始めない。1 回 20 秒で
+  打ち切る (JPYC は settle の終わりまで最長およそ 230 秒、足されるのは最大 50 秒で、`maxDuration` 300 秒に収まる)。
+  経過は単調な時計で測り、待ったあと送る直前にも確かめる。
+- 確定と読むのは 200・`ok: true`・`state: 'settled'`・取引番号の形の `txHash` に加えて、OpenPay の応答が「この予約の
+  決済」と示したときだけ (いまの status の 4 つの条件だけでは足りない)。`unused` は「請求なし」ではないので 402 に
+  しない。429 と 4xx では止め、応答なし・5xx では続ける。
+- 領収ヘッダーは `{ success: true, transaction, network, payer }` だけ (OpenPay の署名つき領収は作らない)。
+
+### レビューの経過
+
+- 計画レビュー (Codex gpt-6.1-sol xHigh・読むだけ、2 回。Fable 5.2 は利用上限のため): 1 回目は P1 (status の
+  `settled` はこの要求のための決済とは限らない)・P2 (同じ URL の二重)・golden の作り・時間の計算・文書。2 回目は、
+  token と取引番号で絞っても P1 が残る (上の 2 つ目)、と「残る穴」の書き方が狭すぎる。
+- 持ち主の判断: 回答を渡すのは見送り、OpenPay に直してもらう。
