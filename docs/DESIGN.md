@@ -3,6 +3,11 @@
 Status: final (Sonnet 調査 + Codex GPT-5.6 Terra xhigh 計画レビュー裁定済み — これが実装仕様)
 Date: 2026-07-15 (seller pin 対応: 2026-09-23、§15)
 
+> **読み方 (2026-12-21 追記):** この文書は日付順の記録です。§1〜§18 の挙動の多くは、全体レビュー (2026-11-15) の
+> §19 (フェーズ B)・§20 (C1)・§21 (C2)・§22 (C2b)・§23 (C3)・§24 (D) で変わりました。古い節の主な箇所には
+> 「(§NN で変更)」の注記を付けています。今の挙動は README と §19〜§24 を正とし、守れること・守れないことの
+> 対応表は §24 にあります。
+
 ## 1. ゴール
 
 OpenPay (open-pay.jp) の x402 ファシリテーターを使い、任意の上流 API を
@@ -82,13 +87,22 @@ README.md                 セットアップ / env / デプロイ / 掲載手順
 
 ## 5. route の処理順 (買い手保護)
 
+> (§20〜§23 で変更) 今の処理順は次のとおり (lib/purchase.ts の `consult`):
+> アダプタの設定 (欠けていれば 500 `accepts_unavailable`、§23) → 出品と USDC の決済条件の取得と pin (失敗は 500
+> `accepts_unavailable`) → 支払いのヘッダー (`X-PAYMENT` / `PAYMENT-SIGNATURE`) がなければ 402 (支払いつきの HEAD は 405、
+> §20) → `q` がなければ 400 `q_required`、アダプタの上限を超えれば 400 `q_too_long` (§23) → rail の選択と支払いの形・
+> pin の確かめ (JPYC は settle の本文の大きさも、§21) → 予約 (409 `authorization_reserved` / 402
+> `insufficient_validity_window`、§21) → verify (判定不能は 503 `payment_service_unavailable`、§20) → 上流 (125 秒、
+> 失敗は 502 `upstream_error`・未課金) → settle (202 は 502 `settlement_pending`、結果不明は 500 `settlement_unknown`。
+> JPYC はその前に状態を問い合わせ、`matched` なら 200、§22)。下は最初の設計の記録。
+
 ```
 GET /api/consult?q=...
  0. acceptsFor(request.url) — 出品取得・pin 検証失敗なら 500 { error: 'accepts_unavailable' }
  1. X-PAYMENT ヘッダなし → 402 + accepts (q 検証より優先: 掲載プローブは q なし GET に 402 を期待)
  2. q なし (X-PAYMENT あり) → 400 (支払い処理前に返す = 未課金)
  3. X-PAYMENT の base64/JSON デコード失敗 → 402 invalid_payment_payload
- 4. verify — isValid !== true → 402 (invalidReason)。settle もアダプタも呼ばない
+ 4. verify — isValid !== true → 402 (invalidReason)。settle もアダプタも呼ばない (§20 で、HTTP の状態も見て読み分ける)
  5. アダプタ実行 — throw → 502 { error: 'upstream_error' }。settle を呼ばない = 未課金
  5.5 アダプタ返り値をこの時点で JSON.stringify し、成功レスポンス body を**確定させる**。
      直列化失敗 (BigInt / 循環参照 / undefined 等) は上流失敗と同扱いで 502・settle しない。
@@ -99,11 +113,13 @@ GET /api/consult?q=...
 
 - **全レスポンス** (402/400/500/502/200) に `Cache-Control: no-store` を付ける。
 - facilitator への fetch 自体が throw した場合 (ネットワーク断・非 JSON 応答) は捕捉せず 500
-  (= 判定不能)。OpenPay は EIP-3009 の一回限り authorization を使うため、買い手が同じ支払いを
+  (= 判定不能)。(§20 で変更: verify の判定不能は 503 `payment_service_unavailable`、settle の結果不明は 500
+  `settlement_unknown`、202 は 502 `settlement_pending`。JPYC は §22 の状態の問い合わせで救えることがある。)OpenPay は EIP-3009 の一回限り authorization を使うため、買い手が同じ支払いを
   再試行しても二重課金にはならない (settle 済みなら再 settle は失敗する)。
 
 この順は「客が払ったのに回答が無い」を構造的に防ぐ。settle 失敗時の上流呼び出し 1 回分は
-店側損失として許容。
+店側損失として許容。(§20・§22 で訂正: settle が進行中・結果不明で、状態の問い合わせでも確かめられないときは、
+請求されても回答を渡せないことがある。防げるのは「上流が失敗したのに請求する」ことだけ。)
 
 レスポンス body: アダプタ返り値をそのまま JSON 化 (coo-icp は `{ answer: string }` を返すので
 実質 `{ answer, ... }`)。
@@ -111,7 +127,8 @@ GET /api/consult?q=...
 ## 6. アダプタ
 
 - 選択: `ADAPTER` env (`coo-icp` がデフォルト / `http`)。未知値は throw → route が 502 に変換
-  (verify 済み・未課金なので買い手に損は出ない)。
+  (verify 済み・未課金なので買い手に損は出ない)。(§23 で変更: 不明な ADAPTER や必須のアダプタ設定の欠けは、
+  決済条件を取りに行く前に 500 `accepts_unavailable` で断る。402 を見せない。)
 - **以下の coo-icp の記述は 0.6.0 までのもの。0.7.0 以降の契約は §18 が正。**
 - `coo-icp`: IC 公式 JS SDK の HttpAgent + Actor。**パッケージは `@icp-sdk/core` を採用**
   (`@dfinity/agent` は 2025-08 以降 deprecated で `@icp-sdk/core` が公式後継。import は
@@ -142,7 +159,7 @@ GET /api/consult?q=...
 | ADAPTER | - | `coo-icp` (default) / `http` |
 | COO_CANISTER_ID | coo-icp 時 ✔ | バックエンド canister ID |
 | IC_HOST | - | default `https://icp-api.io` |
-| IC_IDENTITY_SEED | coo-icp 時 ✔ | canister を呼ぶ identity の元。未設定なら 502 (§18) |
+| IC_IDENTITY_SEED | coo-icp 時 ✔ | canister を呼ぶ identity の元。未設定なら 500 `accepts_unavailable` (§23。§18 の時点では 502) |
 | UPSTREAM_URL | http 時 ✔ | 中継先 |
 
 価格・手数料はカタログ値を使い、受取ウォレットは自分の設定で固定して照合する。
@@ -202,7 +219,8 @@ http アダプタも fetch モックで: q のエンコード・非 2xx で thro
   // logToConsole: false を明示 (プライバシー方針)。
   // Actor.createActor<T>(idlFactory, { agent, canisterId })
   // Ed25519KeyIdentity.generate(seed?: Uint8Array) — sha256(IC_IDENTITY_SEED) の 32byte で決定的生成
-  // type CooActor = { chat: ActorMethod<[string], string> }
+  // type CooActor = { chat: ActorMethod<[string], string> }   ← 0.6.0 まで。0.7.0 以降は clear_conversation と
+  //   send_message (§18。lib/adapters/coo-icp.ts の CooActor)
   ```
 - **Vitest 4**。tsconfig paths (@/*) は vitest.config の手動 `resolve.alias` で解決
   (依存最小の方針のため vite-tsconfig-paths は入れない)。env は `vi.stubEnv` /
@@ -239,7 +257,8 @@ http アダプタも fetch モックで: q のエンコード・非 2xx で thro
    ため `?q=` 付き URL への支払いに買い手側 env `ALLOWED_HOSTS=open-pay.jp,<ゲートウェイの
    ホスト>` が必要な旨
 5. 毎時自動再検証・確定違反 3 回連続で一時非表示 (修復で自動復帰) の説明
-6. プライバシー方針 (固定の設定・取得・pin 検証エラーだけをログに記録)
+6. プライバシー方針 (固定の設定・取得・pin 検証エラーだけをログに記録。§20〜§23 で、予約・verify・上流・settle・
+   状態の問い合わせの結果も、固定の理由と rail・HTTP の状態だけで記録するようにした。q・回答・支払いデータは記録しない)
 7. 自動デプロイの merge 前に本番の必須 pin を設定し、USDC 継続時は任意の USDC pin も設定する。
    受取先変更は OpenPay 側と env を揃えて再デプロイし、切替途中の pin 不一致は 500 を想定する。
 
@@ -278,7 +297,8 @@ verify→upstream→settle の正順維持、USDC 面の可用性障害時は JP
   v1Accepts: `{ scheme:'exact', network:'base', maxAmountRequired:<atomic 6 桁>, resource:<登録URL>,
   description, mimeType, payTo:<出品者>, maxTimeoutSeconds:300, asset:<USDC>, extra }`。
   非 200 (404 resource_not_found / 404 not_found / 503 relay_unconfigured / 429) は
-  **すべて「USDC 面なし」= null** (throw しない・null はキャッシュしない)。
+  **すべて「USDC 面なし」= null** (throw しない・null はキャッシュしない)。(§23 で変更: 取れなかったとき (404 を含む) は
+  5 秒保留する。保留中でも鮮度の内のキャッシュは使う。)
 - `POST /api/x402/relay/{verify|settle}` body:
   `{ resourceId, paymentRequirements: <検証済み v1Accepts>, paymentHeader: <X-PAYMENT 生 base64> }` または
   `{ resourceId, paymentRequirements: <検証済み v1Accepts>, paymentSignatureHeader: <PAYMENT-SIGNATURE 生値> }`。
@@ -297,7 +317,8 @@ verify→upstream→settle の正順維持、USDC 面の可用性障害時は JP
 - `usdcFace(options?: { forPayment?: boolean }): Promise<UsdcFace | null>` — 必須 pin を検査。EXPECTED_USDC_RECIPIENT が未設定・空なら
   cache を使わず fetch もせず null。設定時は検証済み requirements のみキャッシュ (支払いあり 5 分・支払いなし 30 分。§16 訂正)。
   非 2xx / JSON 読み取り失敗 / fetch 例外 → null (非キャッシュ)。404 は確定した結果として同じ resourceId の
-  キャッシュも消す (§16 訂正)。
+  キャッシュも消す (§16 訂正)。(§23 で変更: 取れなかったときは 404 を含めて 5 秒保留し、pin 不一致は保留しない。
+  モジュールは lib/usdcFace.ts と lib/termsCache.ts に移った (§19・§23)。)
   取得できた値の ID・全受取先・決済条件の不一致や欠落 → throw、両レールを停止 (§15)。
 - `json402(accepts, error, paymentRequiredHeader?)` — 第 3 引数があれば `PAYMENT-REQUIRED`
   ヘッダ付与。既存呼び出しは無変更で動く。
@@ -381,7 +402,7 @@ lib/x402/paywallSnippet.ts、app/api/discovery/[id]/route.ts。
   アドレス比較は大文字小文字を区別しない。検証失敗は固定の理由をログに残して停止する。
 - 検証前に 402 を返さず、キャッシュせず、verify / settle / 上流処理を行わない。
   キャッシュ (支払いあり 5 分・支払いなし 30 分。§16) は pin を再検証して使う。verify / settle 直前にも受取先を照合する。
-- USDC relay にはそのリクエストの検証済み v1Accepts を送信し、別リクエストの cache 更新で
+- USDC relay にはそのリクエストの検証済み v1Accepts を送信し (§17 以降、Arc は `arc.v2Accept`)、別リクエストの cache 更新で
   決済条件を差し替えない。409 は cache を破棄して即再取得・再検証し、
   新条件の 402 requirements_mismatch を返す。再取得/再検証失敗時だけ 500。自動再送しない。
 - テスト: 同一 URL の別出品、ID/URL/recipient/forwarder 不一致、未設定/不正 pin、
@@ -392,7 +413,9 @@ lib/x402/paywallSnippet.ts、app/api/discovery/[id]/route.ts。
 ### 受容した制限 (レビュー nit 13)
 
 JPYC の `merchantValue` / `feeValue` / `feeReceiver` / `asset` / `network` は、SDK 0.10.0 と同様、
-このゲートで独立した設定値との固定照合を行わない。価格・手数料・通貨/チェーンの値は OpenPay の
+このゲートで独立した設定値との固定照合を行わない。(§23 で一部変更: network・forwarder・asset は表の値に固定し、
+金額が正であること・総額 = 内訳の和・feeReceiver の形 (0 や焼却アドレスでない) も確かめる。価格、取り分と手数料の
+比率、feeReceiver の値そのものは固定しない。)価格・手数料・通貨/チェーンの値は OpenPay の
 掲載情報に依存する。B12 の「同じ URL に別の受取先を登録する」攻撃は出品 ID と merchant pin で
 防ぐが、OpenPay 自体が侵害された場合のこれらのフィールドの改変までは防がない。
 この範囲は今回の修正対象外として受容する。forwarder の形式・mode・payTo との整合性、および
@@ -1005,6 +1028,8 @@ P3 文書が衝突を「片方が失敗」としていた → 片方または両
 ### わざと残したもの (後のフェーズで直す)
 
 (2026-11-16 追記: 「→ C1」の 3 件は §20 で直した。理由がないときの error が rail で違う点は、そのまま残した。)
+(2026-12-21 追記: 「→ C3」の 2 件は §23 で直した。キャッシュは lib/termsCache.ts に、URL の確かめはアダプタの
+`problem()` に入れた。これで下の一覧はすべて済み。)
 
 - JPYC の facilitator が JSON の `null` を返すと、`isValid` / `success` の読み取りが try の外で TypeError に
   なり、GET から漏れる (Next の 500)。USDC 側は `null` を `{}` として扱い、402 になる。→ C1
@@ -1684,3 +1709,110 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
   README の所要時間 (240 / 280 秒 → 260 / 290 秒)・2 回目の reset の枝のテストと記録 (`TERMS_READ_ATTEMPTS` を足し、
   所要時間のテストもこの定数から数える)・flight の片付けと古い世代の保留のテスト・テストネットが本番でも通ることを
   表に書く・OpenPay 側の変更で両方の rail が止まる条件を既知の帰結に書く・保留の期限を壁時計でも測る。
+
+## 24. フェーズ D: 依存・next.config・next-env.d.ts・文書の整理 (2026-12-21)
+
+全コードベースのレビュー (2026-11-15) の最後のフェーズ (計画の D13 と、フェーズ B から回した D11 の残り)。
+**支払いの経路は変えない。** 402 の本文・PAYMENT-REQUIRED・/openapi.json は変わらず、応答ヘッダーが 1 つ増えるだけ。
+
+### 直したこと
+
+1. **開発用の依存の既知の脆弱性 15 件** (moderate 9・high 4・critical 2) を `npm audit fix` で直した (ロックファイルだけ。
+   package.json は変えない)。vite 8.4.4・vitest 4.1.12・typescript-eslint 8.76.0・cross-spawn 7.1.2・zod 4.6.7・js-yaml 4.3.3
+   など。`npm audit` と `npm audit --omit=dev` はどちらも 0 件。
+   - 本番用の木で動いたのは 3 つだけ (開発用の browserslist 4.30.0 と vite の postcss 8.5.35 との共有のため):
+     baseline-browser-mapping 2.11.30 → 2.11.46、caniuse-lite 1.0.30001805 → 1.0.30001835、source-map-js 1.2.2 → 1.3.0。
+     どれも install script と依存がなく、関数のトレースに出てこない (使うのはビルドのときだけ)。next・@icp-sdk/core・
+     @noble は変わらない。`npm audit signatures` は通る (最終監査で確かめた)。
+   - 記録: baseline-browser-mapping 2.11.46 の公開は 2026-12-20T18:15Z で、コミットのおよそ 5.5 時間前。ほぼ毎週出る
+     データのパッケージで、署名も通るので受け入れた。
+2. **next.config.ts を足した。** `poweredByHeader: false` と、全パスに `X-Content-Type-Options: nosniff`。
+   - どちらも衛生で、守りとして数えない。本番 (Vercel) にはもともと `X-Powered-By` が出ていない (`next start` では `/`
+     に出ていた)。`nosniff` は、将来 content-type が欠ける間違いが入ったときに、ブラウザが中身を推測して HTML として
+     読むのを止める (gateway.open-pay.jp は open-pay.jp のサブドメインで、200 の本文は上流が決める)。
+   - ヘッダーの衝突はない。ルートが付けるのは content-type・cache-control・PAYMENT-REQUIRED・領収ヘッダー・allow だけ。
+   - ローカルの `next start` で、支払いなしの 402 (q あり・なし) の本文・PAYMENT-REQUIRED・cache-control・
+     /openapi.json・支払いつき HEAD の 405 が本番と同じで、`nosniff` が足されていることを確かめた。Vercel では
+     config のヘッダーを Vercel の経路の層が付けるので、デプロイのあとにも確かめる。
+3. **`next-env.d.ts` を git から外した** (`.gitignore` に足し、`.DS_Store` も足した)。Next 16 の文書の勧めどおり。
+   `npm run typecheck` を `next typegen && tsc --noEmit` にした (これまでは、clone 直後に `tsc --noEmit` だけを走らせると、
+   `next-env.d.ts` が import する `.next/types` がなく失敗していた)。clone → `npm ci` → `npm run typecheck` が通り、
+   追跡しているファイルが変わらないことを確かめた。Vercel のビルドは `next build` が作り直す。
+4. **文書の食い違いを直した** (Codex に洗い出させた 17 件)。
+   - README: 鍵とお金の書き方 (決済用の秘密鍵と資金は持たないが、coo-icp には秘密の seed の identity を使う)、Node の
+     下限 (20 系は 20.19 以降・22 系は 22.13 以降・または 24 以降で、21・23 系は不可。24 を推奨。vite 8・vitest 4・
+     eslint-visitor-keys と、本番用の @noble/curves・@noble/hashes の要件)、http アダプタの
+     30 秒、USDC の pin の一覧、402 の `accepts` の並び、状態の問い合わせの間合い、予約が期限で消える条件、
+     `Cache-Control: no-store` はこのアプリの GET と HEAD の応答だけ (Next.js が自動で返す 405 などは含まない)、設定エラー中も Vercel では事前に作られた `/` は出ることがある、
+     検証の手順を npm スクリプトに。
+   - DESIGN: 先頭に読み方の注記、§5 に今の処理順、§5・§6・§7・§10・§11・§13・§15 の古い記述に「(§NN で変更)」の注記、
+     §19 の「わざと残したもの」がすべて済んだこと (§22 の OpenPay への依頼が #1304 で済んだ注記は C3 で入れた)。
+   - lib/openapi.ts のコメント (設定が不正なときは throw し、ルートが 404 にする)。
+5. **README に「守れること・守れないこと」の表を置いた** (利用者向けに短く。対応するコードと節は下の表)。
+
+### 守れること・守れないことの対応表
+
+| README の行 | 守れるか | どこで | 節 |
+|---|---|---|---|
+| 出品者の受取先 | 守れる | lib/sellerPins.ts (`checkJpycAccept`・`validateUsdcFace`・`arcFaceProblem`) | §15・§17 |
+| forwarder・トークン・チェーン | 決まった組み合わせの中だけ (組み合わせの中のほかのチェーン・テストネットへの書き換えは止めない) | lib/sellerPins.ts の表 (JPYC の forwarder・USDC の asset・Arc の対) | §17・§23 |
+| 価格・取り分と手数料の比率・feeReceiver の値 | 守れない (OpenPay の facilitator が照合) | — | §15・§23 |
+| 上流が失敗したら決済しない | 守れる | lib/purchase.ts (`sell`) | §5・§20 |
+| settle が進行中・結果不明なら回答を渡さない | 守れる (出品者) | lib/purchase.ts・lib/openpay.ts (`statusOutcome`) | §20・§22 |
+| 請求されたのに回答なし (settle が進行中・不明、または成功した 200 が届かない) | 守れない (共有ストアが要る) | — | §20・§22 |
+| 同じ支払いで上流が 2 回動く | 1 つのインスタンスの中の、同時の送信と決済のあとの再送だけ (上流の失敗では予約を外すので、出直すと上流はもう一度動く) | lib/claims.ts・lib/purchase.ts | §21・§22 |
+| 上流を直接呼ばれる (http の上流も、既定の coo-icp canister も) | 守れない (上流の側で制限する。WAF では防げない) | — | §18・§24 |
+| 上流がただで動く | 守れない (Vercel WAF だけが効く) | — | §21 |
+| 払えない売り物に署名させない | 設定の欠けは守れる・長すぎる q は署名のあと送る前に断る | lib/adapters/catalog.ts・lib/purchase.ts | §23 |
+| 質問・回答・支払いデータを記録しない | このアプリの記録では守れる | lib/ 全体 (記録は固定の言葉だけ) | §13・§20 |
+| Arc の 1 件ずつの入金 | 確かめられない | — | §17・§22 |
+| テストネットの条件 | 本番でも通る | lib/sellerPins.ts の表 | §23 |
+| `X-Powered-By`・`nosniff` | 守りとして数えない | next.config.ts | §24 |
+
+前提: ゲートウェイは OpenPay (facilitator・relay・その記録) の答えを信じる。表の「守れる」は、テストと支払いなしの
+402 の比較で確かめたもので、実際の購入では各 rail とも確かめきれていない。本番で JPYC の verify が token を返すことも
+未確認。
+
+### 持ち主に残る作業
+
+- 各 rail (JPYC・Base v1・Base v2・Arc) の実際の購入での確認 (C1 以降、未確認)。売上の受け取りまで (Arc は Gateway 残高からの引き出し) をたどる。
+- このフェーズのデプロイのあとに、本番で `x-content-type-options: nosniff` が付き、支払いなしの 402・/openapi.json・支払いつき HEAD の 405 が変わらないことを確かめる (こちらで行う)。
+- coo-icp canister を直接呼べる人を絞るかの判断 (canister 側の allow-list など。今は誰でも identity を作って呼べ、同時 20 件・1 分 60 回の枠を埋められると支払った要求が 502 (未課金) になる。ゲートウェイの WAF では防げない)。
+- ログの保存 (Vercel の実行ログは保存が短い。`content not delivered` などの行を後から見られるよう、Log Drain や通知をどうするか)。
+- Vercel WAF のレート制限を /api/consult に入れる (R12・N2)。
+- JPYC の reservationToken を必須にするかの判断 (R8・N3。実際の購入で token が返るのを確かめてから)。
+- 共有ストア (KV) を入れるかの判断 (N1。請求されたのに回答なしの渡し直しと、インスタンスをまたぐ二重の防止に要る)。
+- Vercel のダッシュボードで Node を 24.x に固定しておくこと (N6。`engines.node` は書かない)。
+
+### やらないこと
+
+- 計画の N1〜N8 (計画書と §21〜§23 のとおり。README の表には、利用者に関わる N1・N2・N4 にあたる行を置いた)。
+- CSP・HSTS などのヘッダー: HSTS は Vercel がすでに付けている (`max-age=63072000`)。CSP は、1 枚の静的な HTML の
+  ページでスクリプトや埋め込みを絞ることはできるが、今のページにはアプリが書いたスクリプトも入力もない (Next.js が
+  入れるスクリプトはある) ので、Next.js のスクリプトに合わせて CSP を保つ手間に見合わないと判断した (JSON の API には
+  効かない)。
+
+### レビューの経過
+
+- 計画レビュー (Fable 5.2): 直してから進める。P0・P1 なし。作業 1〜3 はそのまま。P2 4 件 (表の文言: 長すぎる q は
+  署名のあとに断る・「別の宛先に払わせない」は言いすぎで価格と比率と feeReceiver は固定しない・OpenPay を信じている
+  前提の行と「誰を守るか」の列・JPYC の予約が補う範囲と WAF は入れなければ効かないこと) と P3 6 件 (本番での
+  ヘッダーの確かめ・Node の下限・ロックファイルの記録・clone 直後の typecheck の確かめ・持ち主に残る作業・
+  cache-control と `/` の書き方) をすべて入れた。Q1 `nosniff` は入れる (衛生と書く)、Q2 `next typegen` を足してよい、
+  Q3 README は短く、対応表は §24 に。
+- コードレビュー (Codex gpt-6.1-sol xHigh・読むだけ): 直してから。P0・P1 なし。設定・依存・支払いの経路に問題なし
+  (next.config は Next 16.4.5 の文書どおりでヘッダーの衝突なし、typegen と next-env.d.ts の扱いも正しい、本番用の木で
+  動いたのは 3 つだけで install script も依存もなし、食い違い 17 件は Node 以外すべて直っている)。文書の指摘を直した:
+  P2 同じ支払いの二重は「同時の送信と決済のあとの再送」だけ (上流の失敗では予約を外す)・P2 上流を直接呼ばれる行が
+  ない・P3 Node の下限 (21・23 系)・P3 JPYC の期限と Arc の extra の書き方・P3 no-store の範囲・P3 settle が成功しても
+  200 が届かない場合・P3 CSP の書き方。
+- 修正差分の確認 (Codex): 直してから。7 件のうち 6 件は直っている。CSP の理由 (Next.js が入れるスクリプトがある) と、
+  新しい P3 2 件 (受取先の pin と、決まった組み合わせの中なら通る chain を分ける・状態の問い合わせで確かめた記録は
+  届いたことを示さない) を直した。
+- 最終監査 (Fable 5.2): 直してから。P0・P1 なし。設定・依存・ビルド・支払いの経路は問題なし (新しい clone で
+  `npm ci` → `npm run build`・typecheck・lint・vitest が通り、ツリーは clean。`npm audit signatures` 393 件が通る。設定エラー
+  の仮の値で API が 500 になることを実測)。文書の指摘を直した: P2 既定の coo-icp の canister も誰でも直接呼べる
+  (coo-icp の README の Known gaps で確かめた) ことを表と残作業に書く・P3 http の上流の鍵はクエリなら入れられる・
+  クイックスタートの注意・上流の「失敗」の範囲 (200 のエラー本文は請求される)・実行ログの保存期間・状態の問い合わせは
+  JPYC だけ・§24 の記録の正確さ (#1304 の注記は C3・N1〜N8 の書き方・実購入は受け取りまで・デプロイ後の確かめ)・
+  lib/openapi.ts のコメント。
