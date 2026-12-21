@@ -80,7 +80,8 @@ function cachedListing(config: SellerConfig): Promise<ListingText | null> {
 
 /**
  * The document, or null when USDC is off, the adapter is not configured, or the listing, the USDC terms or the price
- * cannot be confirmed. An invalid seller configuration throws (the route answers 404 for both).
+ * cannot be confirmed. An invalid seller configuration throws (the route answers 404 for both; in practice the
+ * instrumentation check at startup fails first, so such a deployment answers 500).
  */
 export async function openApiDocument(): Promise<Record<string, unknown> | null> {
   const config = sellerConfig();
