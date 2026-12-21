@@ -189,7 +189,7 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 
 JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わせます (verify が予約の token を返した要求だけ)。OpenPay が「この要求の settle が送った取引で決済された」(`reservation: 'matched'`) と答えたら、`200` と回答を返します。領収ヘッダー (`X-PAYMENT-RESPONSE`) は `{ success: true, transaction, network, payer }` だけです (OpenPay の署名つき領収は付きません)。各問い合わせの前に 2・5・10 秒待って最大 3 回聞き (応答がすぐ返れば、settle の終わりからおよそ 2・7・17 秒後)、確かめられなければ上の 2 つのどちらかを返します。問い合わせを始めるのは settle の終わりから 30 秒以内、かつ要求を受けてから 270 秒以内だけで、1 回は 20 秒で打ち切ります。そのぶん、応答が最大 50 秒ほど遅れます。
 
-最後の 2 つ (JPYC で状態を確かめられなかったときも含む) は、買い手が請求されたのに回答を受け取れないことがあります。ゲートウェイは回答を保存しないので、渡し直せません (共有ストアが必要で、未対応です)。この 2 つはサーバーログに `settle pending, content not delivered` / `settle outcome unknown, content not delivered` として残ります (時刻・rail・HTTP の状態だけで、支払いの中身・支払い者・取引ハッシュは残しません)。JPYC で状態を問い合わせたときは、その前に `status check did not confirm settlement (jpyc, <理由>)` も残ります。問い合わせで確かめて回答を渡せたときは、`settle pending, settled per status check (jpyc)` / `settle outcome unknown, settled per status check (jpyc)` が残ります (こちらは回答を渡し済みなので、対応は要りません)。買い手から問い合わせがあったら、次のように確かめて、個別に対応してください。買い手が取引ハッシュを持っているのは、JPYC の `502 settlement_pending` で OpenPay がその値を入れたときだけです (`X-PAYMENT-RESPONSE` の `transaction`)。`500 settlement_unknown` には領収ヘッダーが付かないので、支払い者のアドレスと時刻で探します。見つからないときも、すぐに「請求されていない」とは答えないでください (確定が遅れていることや、探し方が合っていないことがあります)。
+最後の 2 つ (JPYC で状態を確かめられなかったときも含む) は、買い手が請求されたのに回答を受け取れないことがあります。ゲートウェイは回答を保存しないので、渡し直せません (共有ストアが必要で、未対応です)。この 2 つはサーバーログに `settle pending, content not delivered` / `settle outcome unknown, content not delivered` として残ります (時刻・rail・HTTP の状態だけで、支払いの中身・支払い者・取引ハッシュは残しません)。JPYC で状態を問い合わせたときは、その前に `status check did not confirm settlement (jpyc, <理由>)` も残ります。問い合わせで確かめて回答を渡せたときは、`settle pending, settled per status check (jpyc)` / `settle outcome unknown, settled per status check (jpyc)` が残ります (決済を確かめて回答の応答を作ったことを示します。応答が買い手に届いたかまでは分からないので、問い合わせがあれば下の手順で確かめてください)。買い手から問い合わせがあったら、次のように確かめて、個別に対応してください。買い手が取引ハッシュを持っているのは、JPYC の `502 settlement_pending` で OpenPay がその値を入れたときだけです (`X-PAYMENT-RESPONSE` の `transaction`)。`500 settlement_unknown` には領収ヘッダーが付かないので、支払い者のアドレスと時刻で探します。見つからないときも、すぐに「請求されていない」とは答えないでください (確定が遅れていることや、探し方が合っていないことがあります)。
 
 - JPYC (Polygon): OpenPay の forwarder コントラクトを通るので、受取アドレスへの入金の送り手は支払い者ではなく forwarder です。取引ハッシュがあればその取引を、なければ支払い者からその時刻に forwarder へ JPYC が送られた取引を開き、同じ取引の中に受取アドレスへの送金 (と forwarder の `Settled` イベント) があるかを見ます。
 - USDC の Base: 支払い者から受取アドレスへの直接の入金を、ブロックエクスプローラーで確かめます。
@@ -219,7 +219,8 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 
 | 何を | 誰を守るか | 守れるか | 理由・代わりの手段 |
 |---|---|---|---|
-| 出品者の取り分の宛先・forwarder・トークン・チェーン | 出品者 | 守れる | OpenPay の出品がほかの値に書き換えられても、その条件では売りません (pin) |
+| 出品者の受取先 | 出品者 | 守れる | OpenPay の出品の受取先が `EXPECTED_RECIPIENT` / `EXPECTED_USDC_RECIPIENT` と違えば売りません (pin) |
+| forwarder・トークン・チェーン | 出品者 | 決まった組み合わせの中だけ | ゲートウェイが持つ組み合わせ (JPYC は Polygon・Polygon Amoy の forwarder と JPYC、USDC は Base・Base Sepolia の USDC、Arc はそれぞれと対になる Arc のチェーンと Gateway Wallet) にない値では売りません。組み合わせの中のほかのチェーン (テストネットを含む) への書き換えは止めません |
 | 価格・取り分と手数料の比率・feeReceiver の値 | 出品者 | 守れない | 固定しません。価格は出品者が OpenPay で決め、比率と feeReceiver は OpenPay の facilitator が照合します。JPYC の出品の `maxTimeoutSeconds` の値と、Base USDC の `resource` と `extra` も確かめていません (買い手の支払いの有効期限は、verify の前後で 155 秒以上残っているかを確かめます。Arc の `extra` は確かめます) |
 | 上流が失敗したら決済しない | 買い手 | 守れる | 上流のあとに settle します (失敗は未課金の 502) |
 | settle が進行中・結果不明なら回答を渡さない | 出品者 | 守れる | 回答を渡すのは settle の成功か、JPYC で OpenPay が `matched` と答えたときだけです |

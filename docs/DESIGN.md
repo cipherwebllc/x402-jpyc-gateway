@@ -1754,7 +1754,8 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 
 | README の行 | 守れるか | どこで | 節 |
 |---|---|---|---|
-| 出品者の取り分の宛先・forwarder・トークン・チェーン | 守れる | lib/sellerPins.ts (`checkJpycAccept`・`validateUsdcFace`・`arcFaceProblem`) | §15・§17・§23 |
+| 出品者の受取先 | 守れる | lib/sellerPins.ts (`checkJpycAccept`・`validateUsdcFace`・`arcFaceProblem`) | §15・§17 |
+| forwarder・トークン・チェーン | 決まった組み合わせの中だけ (組み合わせの中のほかのチェーン・テストネットへの書き換えは止めない) | lib/sellerPins.ts の表 (JPYC の forwarder・USDC の asset・Arc の対) | §17・§23 |
 | 価格・取り分と手数料の比率・feeReceiver の値 | 守れない (OpenPay の facilitator が照合) | — | §15・§23 |
 | 上流が失敗したら決済しない | 守れる | lib/purchase.ts (`sell`) | §5・§20 |
 | settle が進行中・結果不明なら回答を渡さない | 守れる (出品者) | lib/purchase.ts・lib/openpay.ts (`statusOutcome`) | §20・§22 |
@@ -1784,8 +1785,9 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 
 - 計画の N1〜N8 (§19 の前の計画のとおり。README の表に理由を書いた)。
 - CSP・HSTS などのヘッダー: HSTS は Vercel がすでに付けている (`max-age=63072000`)。CSP は、1 枚の静的な HTML の
-  ページでスクリプトや埋め込みを絞ることはできるが、今のページにはスクリプトも入力もないので、入れる手間と保守に
-  見合わないと判断した (JSON の API には効かない)。
+  ページでスクリプトや埋め込みを絞ることはできるが、今のページにはアプリが書いたスクリプトも入力もない (Next.js が
+  入れるスクリプトはある) ので、Next.js のスクリプトに合わせて CSP を保つ手間に見合わないと判断した (JSON の API には
+  効かない)。
 
 ### レビューの経過
 
