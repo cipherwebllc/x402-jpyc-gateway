@@ -238,6 +238,14 @@ function logFailure(what: string, rail: PurchaseRail, reply?: OpenPayReply): voi
   console.error(`[openpay-x402] ${what} (${rail.name}${status})`);
 }
 
+// 上流が動いたあとに決済が断られた記録。買い手には 402 を返すだけなので、ここで残さないと後から理由を追えない。
+// reason は OpenPay の理由コード (openpay.ts の reasonCode を通ったもの)。その形は小文字のアドレスや取引ハッシュも
+// 通すので、長い 16 進を含む値は書かない。
+function logSettleRefused(rail: PurchaseRail, status: number | null, reason: string | undefined): void {
+  const code = reason === undefined || /[0-9a-f]{32}/.test(reason) ? 'no reason code' : reason;
+  console.warn(`[openpay-x402] settle refused after upstream ran (${rail.name}, HTTP ${status}, ${code})`);
+}
+
 // catch した例外の記録。出品や pin の不一致は sellerPins が理由を記録済みなので、それ以外のときだけ書く。
 function logUnexpected(error: unknown, what: string): void {
   if (!isLoggedSellerRejection(error)) console.error(`[openpay-x402] ${what} (unexpected error)`);
@@ -477,11 +485,18 @@ async function sell(
     logUnexpected(error, 'settle not sent or refused by OpenPay');
     return jsonResponse(500, { error: 'payment_settlement_failed' });
   }
-  if (settleReply instanceof Response) return settleReply;
+  if (settleReply instanceof Response) {
+    // relay が 409 で断り、取り直した条件の 402 を返す。
+    logSettleRefused(rail, 409, 'requirements_mismatch');
+    return settleReply;
+  }
   const settleEndedAt = performance.now();
   const settlement = settleOutcome(settleReply);
   if (settlement.kind === 'settled') return delivered(upstream.body, rail.receiptHeaders(settlement.receipt));
-  if (settlement.kind === 'rejected') return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
+  if (settlement.kind === 'rejected') {
+    logSettleRefused(rail, settleReply.status, settlement.reason);
+    return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
+  }
 
   // 進行中か不明。この要求が予約の token を持っていれば OpenPay に状態を問い合わせ、この token の settle が送った
   // 取引で決済が確定していれば (matched) 回答を渡す。確かめられなければ今までどおり (402 にはしない)。予約は

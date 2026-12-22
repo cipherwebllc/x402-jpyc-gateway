@@ -4640,6 +4640,10 @@ exports[`4. JPYC purchase, USDC base > settle success false with errorReason 1`]
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, settlement_declined)",
+    ],
   ],
   "requests": [
     {
@@ -4679,6 +4683,7 @@ exports[`4. JPYC purchase, USDC base > settle success false with errorReason 1`]
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -5857,6 +5862,10 @@ exports[`4. JPYC purchase, USDC off > settle success false with errorReason 1`] 
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, settlement_declined)",
+    ],
   ],
   "requests": [
     {
@@ -5891,6 +5900,7 @@ exports[`4. JPYC purchase, USDC off > settle success false with errorReason 1`] 
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -5946,6 +5956,10 @@ exports[`4. JPYC purchase, USDC off > settle success false without errorReason 1
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -5980,6 +5994,7 @@ exports[`4. JPYC purchase, USDC off > settle success false without errorReason 1
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -6792,6 +6807,12 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -6830,6 +6851,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.warn",
   ],
 }
 `;
@@ -7176,6 +7198,12 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle success fal
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 200, usdc_settlement_declined)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -7213,6 +7241,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle success fal
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -7271,6 +7300,12 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle success fal
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -7308,6 +7343,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle success fal
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -8366,6 +8402,12 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -8404,6 +8446,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.warn",
   ],
 }
 `;
@@ -8750,6 +8793,12 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle success fa
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, usdc_settlement_declined)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -8787,6 +8836,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle success fa
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -8845,6 +8895,12 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle success fa
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -8882,6 +8938,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle success fa
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -9936,6 +9993,12 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -9974,6 +10037,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
     "adapter",
     "fetch relaySettle",
     "fetch requirements",
+    "console.warn",
   ],
 }
 `;
@@ -10320,6 +10384,12 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle success fa
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, usdc_settlement_declined)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -10357,6 +10427,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle success fa
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -10415,6 +10486,12 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle success fa
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -10452,6 +10529,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle success fa
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -12071,6 +12149,10 @@ exports[`6. status vs body > facilitatorSettle HTTP 400 with a failure-shaped bo
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 400, facilitator_rejected)",
+    ],
   ],
   "requests": [
     {
@@ -12105,6 +12187,7 @@ exports[`6. status vs body > facilitatorSettle HTTP 400 with a failure-shaped bo
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -12160,6 +12243,10 @@ exports[`6. status vs body > facilitatorSettle HTTP 400 with a success-shaped bo
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 400, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -12194,6 +12281,7 @@ exports[`6. status vs body > facilitatorSettle HTTP 400 with a success-shaped bo
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -12249,6 +12337,10 @@ exports[`6. status vs body > facilitatorSettle HTTP 429 with a failure-shaped bo
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 429, facilitator_rejected)",
+    ],
   ],
   "requests": [
     {
@@ -12283,6 +12375,7 @@ exports[`6. status vs body > facilitatorSettle HTTP 429 with a failure-shaped bo
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -12338,6 +12431,10 @@ exports[`6. status vs body > facilitatorSettle HTTP 429 with a success-shaped bo
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 429, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -12372,6 +12469,7 @@ exports[`6. status vs body > facilitatorSettle HTTP 429 with a success-shaped bo
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -13654,6 +13752,12 @@ exports[`6. status vs body > relaySettle HTTP 400 with a failure-shaped body 1`]
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 400, relay_rejected)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -13691,6 +13795,7 @@ exports[`6. status vs body > relaySettle HTTP 400 with a failure-shaped body 1`]
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -13749,6 +13854,12 @@ exports[`6. status vs body > relaySettle HTTP 400 with a success-shaped body 1`]
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 400, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -13786,6 +13897,7 @@ exports[`6. status vs body > relaySettle HTTP 400 with a success-shaped body 1`]
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -13844,6 +13956,12 @@ exports[`6. status vs body > relaySettle HTTP 429 with a failure-shaped body 1`]
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 429, relay_rejected)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -13881,6 +13999,7 @@ exports[`6. status vs body > relaySettle HTTP 429 with a failure-shaped body 1`]
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -13939,6 +14058,12 @@ exports[`6. status vs body > relaySettle HTTP 429 with a success-shaped body 1`]
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 429, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -13976,6 +14101,7 @@ exports[`6. status vs body > relaySettle HTTP 429 with a success-shaped body 1`]
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -15529,6 +15655,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason "" 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -15563,6 +15693,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason "" 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -15618,6 +15749,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason {"a":1} 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -15652,6 +15787,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason {"a":1} 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -15707,6 +15843,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason 0 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -15741,6 +15881,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason 0 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -15796,6 +15937,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason a 200-character
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -15830,6 +15975,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason a 200-character
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -15885,6 +16031,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason false 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -15919,6 +16069,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason false 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -15974,6 +16125,10 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason null 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -16008,6 +16163,7 @@ exports[`7. odd verify / settle bodies > JPYC settle errorReason null 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -17070,6 +17226,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason "" 1`] = `
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17107,6 +17269,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason "" 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -17165,6 +17328,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason {"a":1} 1`] = `
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17202,6 +17371,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason {"a":1} 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -17260,6 +17430,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason 0 1`] = `
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17297,6 +17473,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason 0 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -17355,6 +17532,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason a 200-character
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17392,6 +17575,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason a 200-character
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -17450,6 +17634,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason false 1`] = `
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17487,6 +17677,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason false 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -17545,6 +17736,12 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason null 1`] = `
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -17582,6 +17779,7 @@ exports[`7. odd verify / settle bodies > USDC settle errorReason null 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -27175,6 +27373,10 @@ exports[`14. reading verify / settle answers > JPYC: settle 200 reverted 1`] = `
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 200, reverted)",
+    ],
   ],
   "requests": [
     {
@@ -27209,6 +27411,7 @@ exports[`14. reading verify / settle answers > JPYC: settle 200 reverted 1`] = `
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -27546,6 +27749,10 @@ exports[`14. reading verify / settle answers > JPYC: settle 400 with error code 
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 400, reservation_invalid)",
+    ],
   ],
   "requests": [
     {
@@ -27580,6 +27787,7 @@ exports[`14. reading verify / settle answers > JPYC: settle 400 with error code 
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -27635,6 +27843,10 @@ exports[`14. reading verify / settle answers > JPYC: settle 413 with a non-JSON 
       "warn",
       "[openpay-x402] verify ok without reservation token (jpyc)",
     ],
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (jpyc, HTTP 413, no reason code)",
+    ],
   ],
   "requests": [
     {
@@ -27669,6 +27881,7 @@ exports[`14. reading verify / settle answers > JPYC: settle 413 with a non-JSON 
     "selectedAdapter",
     "adapter",
     "fetch facilitatorSettle",
+    "console.warn",
   ],
 }
 `;
@@ -28152,6 +28365,12 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 200 reverted 
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 200, reverted)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -28189,6 +28408,7 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 200 reverted 
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -28535,6 +28755,12 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 400 with erro
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 400, reservation_invalid)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -28572,6 +28798,7 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 400 with erro
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -28630,6 +28857,12 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 413 with a no
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 413, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -28667,6 +28900,7 @@ exports[`14. reading verify / settle answers > USDC Arc v2: settle 413 with a no
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -29237,6 +29471,12 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 200 reverted
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 200, reverted)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -29274,6 +29514,7 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 200 reverted
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -29620,6 +29861,12 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 400 with err
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 400, reservation_invalid)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -29657,6 +29904,7 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 400 with err
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;
@@ -29715,6 +29963,12 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 413 with a n
       "url": "https://open-pay.jp/api/x402/relay/settle",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 413, no reason code)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -29752,6 +30006,7 @@ exports[`14. reading verify / settle answers > USDC Base v2: settle 413 with a n
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
   ],
 }
 `;

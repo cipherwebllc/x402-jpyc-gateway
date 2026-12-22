@@ -315,6 +315,45 @@ describe('OpenPay calls', () => {
     }
   });
 
+  it.each<[string, Endpoint, 'jpyc' | 'base', unknown, number, string]>([
+    ['success: false', 'facilitator settle', 'jpyc', { success: false, errorReason: 'reverted' }, 200, 'HTTP 200, reverted'],
+    ['a 4xx', 'relay settle', 'base', { error: 'invalid_x402_version' }, 400, 'HTTP 400, invalid_x402_version'],
+    ['the relay\'s 409', 'relay settle', 'base', { error: 'other_code' }, 409, 'HTTP 409, requirements_mismatch'],
+    ['no reason', 'relay settle', 'base', { success: false }, 200, 'HTTP 200, no reason code'],
+    ['a sentence as the reason', 'relay settle', 'base',
+      { success: false, errorReason: 'SECRET remote text' }, 200, 'HTTP 200, no reason code'],
+    ['a lowercase address as the reason', 'facilitator settle', 'jpyc',
+      { success: false, errorReason: `0x${'ab'.repeat(20)}` }, 200, 'HTTP 200, no reason code'],
+    ['a code with a transaction hash in it', 'facilitator settle', 'jpyc',
+      { success: false, errorReason: `tx_${'0f'.repeat(30)}` }, 200, 'HTTP 200, no reason code'],
+  ])('logs one line when settle is refused after the upstream ran: %s', async (_, endpoint, rail, body, status, detail) => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const normal = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (input, init) =>
+      (ENDPOINT_BY_URL[String(input)] === endpoint ? response(body, status) : normal(input, init)));
+
+    const res = await GET(new Request(url('SECRET-QUESTION'), { headers: RAILS[rail] }));
+
+    expect(res.status).toBe(402);
+    expect(adapter).toHaveBeenCalledTimes(1);
+    const lines = warnings.mock.calls.map((args) => args.join(' ')).filter((line) => !line.includes('reservation token'));
+    expect(lines).toEqual([`[openpay-x402] settle refused after upstream ran (${rail}, ${detail})`]);
+    expect(vi.mocked(console.error)).not.toHaveBeenCalled();
+  });
+
+  it('does not log a settle refusal when verify is refused (the upstream did not run)', async () => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const normal = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (input, init) =>
+      (ENDPOINT_BY_URL[String(input)] === 'relay verify'
+        ? response({ isValid: false, invalidReason: 'insufficient_funds' }, 200)
+        : normal(input, init)));
+
+    expect((await GET(new Request(url(), { headers: BASE_V2 }))).status).toBe(402);
+    expect(adapter).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+  });
+
   it('logs a fixed line for an error the seller checks did not already log', async () => {
     // discovery を待つあいだに MY_RESOURCE_URL が消える。sellerPins を通らない例外になる。
     const normal = vi.mocked(fetch).getMockImplementation()!;
