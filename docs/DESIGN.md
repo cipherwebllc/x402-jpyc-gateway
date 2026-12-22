@@ -200,7 +200,9 @@ http アダプタも fetch モックで: q のエンコード・非 2xx で thro
 設定不足・出品取得失敗・pin/決済条件の不一致は固定の理由だけを `console.error` に記録する
 (§20〜§25 で、予約・verify・上流・settle・状態の問い合わせの結果も、固定の理由と rail・HTTP の状態・OpenPay の短い理由の
 コードだけで記録するようにした)。
-ログとエラーレスポンスに q・回答・支払い内容・ウォレットアドレス・リソース URL を含めない。
+ログに q・回答・支払い内容・ウォレットアドレス・リソース URL を含めない (応答は別: 402 の `accepts` には要求 URL と出品者の
+受取アドレスが、502 settlement_pending の領収ヘッダーには OpenPay の応答が入る。はじめは「エラーレスポンスにも含めない」と
+書いていたが、402 の形と合わないので §25 で直した)。
 @icp-sdk の `logToConsole: false`、全レスポンス no-store。
 構造上 q は OpenPay (resource URL 内)・上流 (coo-icp / UPSTREAM_URL)・プラットフォームの
 アクセスログには渡りうる — この事実は README に明記する (約束を偽らない)。
@@ -1766,7 +1768,7 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 | 上流を直接呼ばれる (http の上流も、既定の coo-icp canister も) | 守れない (上流の側で制限する。WAF では防げない) | — | §18・§24 |
 | 上流がただで動く | 守れない (Vercel WAF だけが効く) | — | §21 |
 | 払えない売り物に署名させない | 設定の欠けは守れる・長すぎる q は署名のあと送る前に断る | lib/adapters/catalog.ts・lib/purchase.ts | §23 |
-| 質問・回答・支払いデータを記録しない | このアプリの記録では守れる | lib/ 全体 (記録は固定の言葉だけ) | §13・§20 |
+| 質問・回答・支払いデータを記録しない | このアプリの記録では守れる | lib/ 全体 (記録は固定の言葉と rail・HTTP の状態・OpenPay の短い理由のコードだけ) | §9・§20・§25 |
 | Arc の 1 件ずつの入金 | 確かめられない | — | §17・§22 |
 | テストネットの条件 | 本番でも通る | lib/sellerPins.ts の表 | §23 |
 | `X-Powered-By`・`nosniff` | 守りとして数えない | next.config.ts | §24 |
@@ -1825,16 +1827,16 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 
 1. **Log Drain は入れない。** この本番のチームは Pro と Observability Plus で、実行ログは 30 日残る (11 月 23 日の行が
    読めることも確かめた)。§24 までの「Vercel の実行ログは保存が短い」は、この本番には当てはまらなかった。Drain の記録
-   には `proxy.path` がクエリごと入り、買い手の質問 (`q`) と IP アドレス・User-Agent が送り先に渡る。README の
+   には `proxy.path` (クエリを含む)・`proxy.clientIp`・`proxy.userAgent` の欄があり、買い手の質問 (`q`) も送り先に渡りうる。README の
    「Log Drain などで外に送ってください」を、プランごとの期間・Drain で渡るもの・通知の作り方に書き換えた。
 2. **通知を作った** (Vercel の Monitor。リポジトリの外の設定)。名前は `x402 gateway: 5xx on /api/consult`。
    `vercel.cdn_request.count` を `requestPath:/api/consult AND httpStatus >= 500` で数え、5 分間に 1 件でもあれば
    チームの持ち主に知らせる。過去 30 日のデータに当てると 1 件 (11 月 24 日の 502) だけで、パスを書き換えた探りの
    500 (`/api/%63onsult` など 9 件) は含まれない。もとからある Default Alert Rule は急増を見るもので、1 件の失敗では
    鳴らない見込み。
-3. **上流が動いたあとに決済を断られたら 1 行残す** (`lib/purchase.ts` の `logSettleRefused`)。
-   `settle refused after upstream ran (<rail>, HTTP <状態>, <理由のコード>)` を `console.warn` に書く。relay の 409 は
-   `requirements_mismatch` と書く。応答・ヘッダー・予約の扱いは変えていない。
+3. **上流が動いたあとに決済を断られたら 1 行残す** (`lib/openpay.ts` の `logSettleRefused`)。
+   `settle refused after upstream ran (<rail>, HTTP <状態>, <理由のコード>)` を `console.warn` に書く。USDC の relay の
+   409 は、決済条件を取り直す前に書く (取り直せないと 500 になり、断られたことが残らないため)。応答・ヘッダー・予約の扱いは変えていない。
 
 ### なぜ 3 が要るか
 
@@ -1844,8 +1846,8 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 
 ### 書いてよい理由のコード
 
-`reasonCode` (lib/openpay.ts) は `[a-z0-9_]` の 64 文字までを通すので、小文字のウォレットアドレスや取引ハッシュも形の上では
-通る。OpenPay のコードに直接書かれた理由は短い語だけだった (外の facilitator から渡る理由までは確かめていない) が、§9 の「ウォレットアドレスを書かない」を相手の行儀に
+`reasonCode` (lib/openpay.ts) は `[a-z0-9_]` の 64 文字までを通すので、小文字のウォレットアドレスや、`0x` のない取引ハッシュも形の上では
+通る (`0x` つきは 66 文字で通らない)。OpenPay のコードに直接書かれた理由は短い語だけだった (外の facilitator から渡る理由までは確かめていない) が、§9 の「ウォレットアドレスを書かない」を相手の行儀に
 頼らず守るため、16 進が 32 文字以上続く値は `no reason code` と書く。買い手に返す 402 の `error` は今までどおり。
 
 ### 残ること

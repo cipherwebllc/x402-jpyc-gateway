@@ -6705,6 +6705,12 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (arc, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -6738,6 +6744,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
     "fetch requirements",
     "console.error",
     "console.error",
@@ -6850,8 +6857,8 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > relay settle 409, requir
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
-    "fetch requirements",
     "console.warn",
+    "fetch requirements",
   ],
 }
 `;
@@ -8300,6 +8307,12 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -8333,6 +8346,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
     "fetch requirements",
     "console.error",
     "console.error",
@@ -8445,8 +8459,8 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > relay settle 409, requi
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
-    "fetch requirements",
     "console.warn",
+    "fetch requirements",
   ],
 }
 `;
@@ -9891,6 +9905,12 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
       "url": "https://open-pay.jp/api/x402/relay/requirements?resourceId=resource-id",
     },
   ],
+  "otherConsole": [
+    [
+      "warn",
+      "[openpay-x402] settle refused after upstream ran (base, HTTP 409, requirements_mismatch)",
+    ],
+  ],
   "requests": [
     {
       "at": "+0:00.000",
@@ -9924,6 +9944,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
+    "console.warn",
     "fetch requirements",
     "console.error",
     "console.error",
@@ -10036,8 +10057,8 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > relay settle 409, requi
     "selectedAdapter",
     "adapter",
     "fetch relaySettle",
-    "fetch requirements",
     "console.warn",
+    "fetch requirements",
   ],
 }
 `;

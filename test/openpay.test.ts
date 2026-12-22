@@ -315,18 +315,23 @@ describe('OpenPay calls', () => {
     }
   });
 
-  it.each<[string, Endpoint, 'jpyc' | 'base', unknown, number, string]>([
-    ['success: false', 'facilitator settle', 'jpyc', { success: false, errorReason: 'reverted' }, 200, 'HTTP 200, reverted'],
-    ['a 4xx', 'relay settle', 'base', { error: 'invalid_x402_version' }, 400, 'HTTP 400, invalid_x402_version'],
-    ['the relay\'s 409', 'relay settle', 'base', { error: 'other_code' }, 409, 'HTTP 409, requirements_mismatch'],
-    ['no reason', 'relay settle', 'base', { success: false }, 200, 'HTTP 200, no reason code'],
-    ['a sentence as the reason', 'relay settle', 'base',
-      { success: false, errorReason: 'SECRET remote text' }, 200, 'HTTP 200, no reason code'],
-    ['a lowercase address as the reason', 'facilitator settle', 'jpyc',
-      { success: false, errorReason: `0x${'ab'.repeat(20)}` }, 200, 'HTTP 200, no reason code'],
-    ['a code with a transaction hash in it', 'facilitator settle', 'jpyc',
-      { success: false, errorReason: `tx_${'0f'.repeat(30)}` }, 200, 'HTTP 200, no reason code'],
-  ])('logs one line when settle is refused after the upstream ran: %s', async (_, endpoint, rail, body, status, detail) => {
+  // What the log line says after the status, and the reason the buyer gets in the 402 (the log never changes it).
+  const HEX = '0f'.repeat(32);
+  it.each<[string, Endpoint, 'jpyc' | 'base', unknown, number, string, string]>([
+    ['success: false', 'facilitator settle', 'jpyc', { success: false, errorReason: 'reverted' }, 200, 'reverted', 'reverted'],
+    ['a 4xx', 'relay settle', 'base', { error: 'invalid_x402_version' }, 400, 'invalid_x402_version', 'invalid_x402_version'],
+    ['the relay\'s 409', 'relay settle', 'base', { error: 'other_code' }, 409, 'other_code', 'requirements_mismatch'],
+    ['no reason', 'relay settle', 'base', { success: false }, 200, 'no reason code', 'settlement_failed'],
+    ['a sentence', 'relay settle', 'base', { success: false, errorReason: 'SECRET text' }, 200, 'no reason code', 'settlement_failed'],
+    ['a lowercase address', 'facilitator settle', 'jpyc',
+      { success: false, errorReason: `0x${'ab'.repeat(20)}` }, 200, 'no reason code', `0x${'ab'.repeat(20)}`],
+    ['64 hex digits (a transaction hash without 0x)', 'facilitator settle', 'jpyc',
+      { success: false, errorReason: HEX }, 200, 'no reason code', HEX],
+    ['32 hex digits inside a code', 'relay settle', 'base',
+      { success: false, errorReason: `x_${HEX.slice(0, 32)}` }, 200, 'no reason code', `x_${HEX.slice(0, 32)}`],
+    ['31 hex digits', 'relay settle', 'base',
+      { success: false, errorReason: HEX.slice(0, 31) }, 200, HEX.slice(0, 31), HEX.slice(0, 31)],
+  ])('logs one line when settle is refused after the upstream ran: %s', async (_, endpoint, rail, body, status, logged, error) => {
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const normal = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (input, init) =>
@@ -335,9 +340,10 @@ describe('OpenPay calls', () => {
     const res = await GET(new Request(url('SECRET-QUESTION'), { headers: RAILS[rail] }));
 
     expect(res.status).toBe(402);
+    expect(await res.json()).toMatchObject({ error });
     expect(adapter).toHaveBeenCalledTimes(1);
     const lines = warnings.mock.calls.map((args) => args.join(' ')).filter((line) => !line.includes('reservation token'));
-    expect(lines).toEqual([`[openpay-x402] settle refused after upstream ran (${rail}, ${detail})`]);
+    expect(lines).toEqual([`[openpay-x402] settle refused after upstream ran (${rail}, HTTP ${status}, ${logged})`]);
     expect(vi.mocked(console.error)).not.toHaveBeenCalled();
   });
 
@@ -381,7 +387,8 @@ describe('OpenPay calls', () => {
   it.each<[Endpoint, string, string]>([
     ['relay verify', 'payment_verification_failed', 'verify'],
     ['relay settle', 'payment_settlement_failed', 'settle'],
-  ])('%s refused with 409 and the refreshed terms fail unexpectedly: 500 %s, one fixed log line', async (endpoint, error, step) => {
+  ])('%s refused with 409 and the refreshed terms fail unexpectedly: 500 %s, fixed log lines only', async (endpoint, error, step) => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const normal = vi.mocked(fetch).getMockImplementation()!;
     let refused = false;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
@@ -405,6 +412,9 @@ describe('OpenPay calls', () => {
     expect(await res.json()).toEqual({ error });
     expect(vi.mocked(console.error).mock.calls)
       .toEqual([[`[openpay-x402] ${step} not sent or refused by OpenPay (unexpected error)`]]);
+    expect(warnings.mock.calls).toEqual(step === 'settle'
+      ? [['[openpay-x402] settle refused after upstream ran (base, HTTP 409, requirements_mismatch)']]
+      : []);
   });
 
   it('HEAD with a payment header calls nothing and is refused; HEAD without one gets the 402 headers', async () => {

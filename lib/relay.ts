@@ -1,7 +1,7 @@
 // OpenPay の USDC relay (Base / Arc) への verify / settle。
 
 import { json402 } from './http';
-import { postToOpenPay, SETTLE_TIMEOUT_MS, VERIFY_TIMEOUT_MS, type OpenPayReply } from './openpay';
+import { logSettleRefused, postToOpenPay, SETTLE_TIMEOUT_MS, VERIFY_TIMEOUT_MS, type OpenPayReply } from './openpay';
 import { arcFaceProblem, rejectSellerRequirements, sellerConfig, validateUsdcFace } from './sellerPins';
 import type { PaymentRequirements, UsdcFace, UsdcRail } from './types';
 import { paymentRequiredHeaderFor, resetUsdcFaceCache, usdcFace } from './usdcFace';
@@ -38,6 +38,8 @@ export function relayPayment(
     path === 'verify' ? VERIFY_TIMEOUT_MS : SETTLE_TIMEOUT_MS,
   ).then(async (reply) => {
     if (reply.status !== 409) return reply;
+    // 条件を取り直せないと throw するので、断られたことはその前に残す。
+    if (path === 'settle') logSettleRefused(rail, reply);
     resetUsdcFaceCache();
     // Re-pin changed terms and ask the buyer again without replaying the payment.
     const fresh = await usdcFace({ forPayment: true });
