@@ -23,6 +23,7 @@ import { acceptsFor } from './listing';
 import {
   encodePaymentResponse,
   facilitatorSettleBodyFits,
+  logSettleRefused,
   reservationTokenOf,
   settlementStatus,
   settleOutcome,
@@ -481,7 +482,10 @@ async function sell(
   const settleEndedAt = performance.now();
   const settlement = settleOutcome(settleReply);
   if (settlement.kind === 'settled') return delivered(upstream.body, rail.receiptHeaders(settlement.receipt));
-  if (settlement.kind === 'rejected') return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
+  if (settlement.kind === 'rejected') {
+    logSettleRefused(rail.name, settleReply);
+    return paymentRequired(accepts, usdc, settlement.reason ?? 'settlement_failed');
+  }
 
   // 進行中か不明。この要求が予約の token を持っていれば OpenPay に状態を問い合わせ、この token の settle が送った
   // 取引で決済が確定していれば (matched) 回答を渡す。確かめられなければ今までどおり (402 にはしない)。予約は

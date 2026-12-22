@@ -3,7 +3,7 @@
 // (買い手保護の処理順 — verify → 上流 → settle — を呼び出し側で組むため)。
 
 import { sellerConfig, validateJpycRequirements } from './sellerPins';
-import type { PaymentRequirements } from './types';
+import type { PaymentRequirements, UsdcRail } from './types';
 
 export const OPENPAY_ORIGIN = 'https://open-pay.jp';
 
@@ -106,6 +106,17 @@ export function settleOutcome({ status, body }: OpenPayReply): SettleOutcome {
     return { kind: 'rejected', reason: reasonCode(body?.errorReason) ?? reasonCode(body?.error) };
   }
   return { kind: 'unknown' };
+}
+
+/**
+ * 上流が動いたあとに settle が断られたことを 1 行残す。買い手には 402 (か 500) を返すだけなので、ここで残さないと
+ * 後から理由を追えない。書くのは rail・HTTP の状態・OpenPay の理由コードだけ。理由コードの形は小文字のアドレスや
+ * 0x のない取引ハッシュも通すので、16 進が 32 文字以上続く値は書かない (買い手に返す理由は変えない)。
+ */
+export function logSettleRefused(rail: 'jpyc' | UsdcRail, { status, body }: OpenPayReply): void {
+  const reason = reasonCode(body?.errorReason) ?? reasonCode(body?.error);
+  const code = reason === undefined || /[0-9a-f]{32}/.test(reason) ? 'no reason code' : reason;
+  console.warn(`[openpay-x402] settle refused after upstream ran (${rail}, HTTP ${status}, ${code})`);
 }
 
 const TRANSACTION_HASH = /^0x[0-9a-fA-F]{64}$/;
