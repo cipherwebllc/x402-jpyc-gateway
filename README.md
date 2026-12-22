@@ -197,13 +197,13 @@ JPYC では、この 2 つの前に、OpenPay に決済の状態を問い合わ�
 
 OpenPay への呼び出しには上限時間があります (出品と USDC の決済条件の読み取りは 5 秒。同時の要求が待つ 1 回の取得は 6 秒で切り、待つあいだに決済条件が取り直しになったら、もう 1 回だけ読みます。verify は 35 秒、settle は 60 秒)。上流は 125 秒で打ち切ります。1 回の購入は長くてもおよそ 260 秒 (JPYC で決済の状態を問い合わせたときはおよそ 290 秒。要求を受けてから 270 秒を過ぎたら問い合わせを始めません) で、関数の上限 (`maxDuration`) は 300 秒です。
 
-上流が動いたあとに決済を断られたとき (`402` と理由のコード。USDC の relay が 409 で断ったあと新しい決済条件を取り直せなければ `500 payment_settlement_failed`) は、`settle refused after upstream ran (<rail>, HTTP <状態>, <理由のコード>)` が残ります。買い手には請求していませんが、上流は 1 回動いています。OpenPay が短い理由のコードを返さなかったときは `no reason code` と書きます。
+上流が動いたあとに決済を断られたとき (`402` と理由のコード。USDC の relay が 409 で断ったあと新しい決済条件を取り直せなければ `500 payment_settlement_failed`) は、`settle refused after upstream ran (<rail>, HTTP <状態>, <理由のコード>)` が残ります。買い手には請求していませんが、上流は 1 回動いています。OpenPay が短い理由のコードを返さなかったときは `no reason code` と書きます。アドレスや取引ハッシュを残さないため、16 進が 32 文字以上続く値も `no reason code` にします (このとき、買い手への 402 の `error` にはその値がそのまま入ります)。
 
 ### ログの保存と通知 (Vercel)
 
 - **保存の期間はプランで決まります。** Vercel の実行ログは Hobby で 1 時間、Pro で 1 日、Observability Plus を付けると 30 日です (一度に見られるのは連続 14 日分。2026-12 時点。[Runtime Logs](https://vercel.com/docs/logs/runtime))。買い手からの問い合わせに後から答えるには、まず自分のプランの期間を確かめてください。
-- **Log Drain で外に送るときは注意してください。** Drain の記録には、クエリつきの要求のパス・IP アドレス・User-Agent の欄があります。買い手の質問 (`q`) もパスの一部として送り先に渡りえます。期間を延ばすだけなら、外に送らない Observability Plus で足ります。
-- **失敗に早く気づくには通知を作ります。** ログは見に行かないと気づけません。Observability Plus があれば、Vercel の Monitor で `/api/consult` の 5xx (`requestPath:/api/consult AND httpStatus >= 500`) が 5 分間に 1 件でも出たら知らせる設定ができます。この通知で `502 settlement_pending` と `500 settlement_unknown` も拾えます。決済を断られた 402 と、200 が買い手に届かなかったことは拾えません。
+- **Log Drain で外に送るときは注意してください。** Drain の記録には、クエリつきの要求のパス・IP アドレス・User-Agent の欄があります。買い手の質問 (`q`) もパスの一部として送り先に渡りえます。期間を延ばすだけなら、外に送らない Observability Plus で足ります (そのぶん、`q` が Vercel のログに残る期間も延びます)。
+- **失敗に早く気づくには通知を作ります。** ログは見に行かないと気づけません。Observability Plus があれば、Vercel の Monitor で `/api/consult` の 5xx が 5 分間に 1 件でも出たら知らせる設定ができます (種類は custom、数えるのは `vercel.cdn_request.count`、フィルターは `requestPath:/api/consult AND httpStatus >= 500`、窓は 5 分、条件は 0 を超えたら)。作ったら、テストの通知を送って届くことを確かめてください。この通知で `502 settlement_pending` と `500 settlement_unknown` も拾えます。決済を断られた 402 と、200 が買い手に届かなかったことは拾えません。
 
 ### 同じ支払いの二重処理を防ぐ仕組み (予約) と、その限界
 
@@ -244,7 +244,7 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 
 ## プライバシー
 
-このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・上流の失敗・OpenPay の検証や決済の結果が得られなかったこと・上流が動いたあとに決済を断られたことについて、固定の理由 (と rail の名前、HTTP の状態、OpenPay の短い理由のコード) だけをサーバーログに記録します。ログに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は書きません。応答は別で、402 の決済条件 (`accepts`) には、`MY_RESOURCE_URL` に要求のクエリ (`q` を含む) を付けた URL と出品者の受取アドレスが入ります。`502 settlement_pending` の `X-PAYMENT-RESPONSE` には、OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それが入ります (どちらも要求した本人への応答です)。このアプリが `/api/consult`・`/openapi.json` の GET と HEAD に返す応答は、すべて `Cache-Control: no-store` です (Next.js やプラットフォームが自動で返す応答、たとえば対応しないメソッドへの 405 は含みません)。
+このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・予約で断ったこと・予約の token の有無・上流の失敗・OpenPay の検証や決済の結果が得られなかったこと・決済の状態の問い合わせの結果・上流が動いたあとに決済を断られたことについて、固定の理由 (と rail の名前、HTTP の状態、OpenPay の短い理由のコード) だけをサーバーログに記録します。ログに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は書きません。応答は別です。`200` の `X-PAYMENT-RESPONSE` には決済の結果 (支払い者や取引の番号など) が入ります。402 の決済条件 (`accepts`) には、`MY_RESOURCE_URL` に要求のクエリ (`q` を含む) を付けた URL と出品者の受取アドレスが入ります。`502 settlement_pending` の `X-PAYMENT-RESPONSE` には、OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それが入ります (どれも要求した本人への応答です)。このアプリが `/api/consult`・`/openapi.json` の GET と HEAD に返す応答は、すべて `Cache-Control: no-store` です (Next.js やプラットフォームが自動で返す応答、たとえば対応しないメソッドへの 405 は含みません)。
 
 ただし、構造上 `q` はリソース URL のクエリとして OpenPay に、また上流（coo-icp または `UPSTREAM_URL`）に届きます。Vercel などのプラットフォームアクセスログにも記録される可能性があります。Log Drain を設定すると、その送り先にも渡りえます。このリポジトリだけでそれら外部ログを制御することはできません。
 
