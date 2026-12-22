@@ -180,11 +180,11 @@ ALLOWED_HOSTS=open-pay.jp,your-gateway.example
 | `402 requirements_mismatch` | USDC の relay が、送った決済条件か rail (Base / Arc) が合わないとして断った。取り直した最新の条件を返します | なし |
 | `409 authorization_reserved` | 同じ支払いを、このサーバーがいま処理中か、もう決済まで進めた。`message` に「払い直さないで」と書きます。決済条件 (`accepts`) は付けません。**払い直さないでください** (最初の要求の結果を待つか、決済されていないと分かってから新しい支払いを) | 最初の要求しだい |
 | `405` | 支払いのヘッダーをつけた `HEAD`。何も動かしません (支払いなしの `HEAD` には 402 のヘッダーだけを返します) | なし |
-| `429` (`Too Many Requests`) | Vercel WAF のレート制限を入れているとき (下の「レート制限」)、同じ IP からの支払いつきの要求が上限を超えた。Vercel がゲートウェイの手前で返すので、本文は JSON ではなく文字だけで、決済条件も付きません。verify・上流・決済は動きません。時間をおけば同じ支払いで再試行できます (有効期限内なら) | なし |
+| `429` (`Too Many Requests`) | Vercel WAF のレート制限を入れているとき (下の「レート制限」)、同じ IP からの支払いつきの要求が上限を超えた。Vercel がゲートウェイの手前で返すので、本文はこのゲートウェイの JSON ではなく、決済条件も付きません。この要求では verify・上流・決済は動きません。**ただし、同じ支払いを前にも送っていて、その応答を受け取れていないなら、前の要求で決済されていることがあります。429 だけを見て新しい支払いを作らないでください。** 初めて送った支払いなら、時間をおいて同じ支払いで再試行できます (有効期限までの残りが 155 秒より短くなると `402 insufficient_validity_window`) | この要求では なし |
 | `500 accepts_unavailable` | 出品を確認できない (未掲載・非公開・不一致・OpenPay の一時停止)、またはアダプタの設定が足りない (OpenPay には何も聞きません) | なし |
 | `500 payment_verification_failed` / `payment_settlement_failed` | 検証済みの決済条件が受取先の設定と合わなくなった、または出品の決済条件から支払いを見分ける鍵を作れない (OpenPay には何も送りません)。または、USDC の relay が決済条件の不一致 (409) で断ったあと、新しい決済条件を取得・確認できなかった (relay が断っているので決済されていません) | なし |
 | `502 upstream_error` | 上流が失敗した、または 125 秒以内に答えなかった。決済しません | なし |
-| `503 payment_service_unavailable` | OpenPay が検証の結果を返せなかった (応答なし・429・5xx・リダイレクトなどその他の状態・200 でも本文が読めない)。上流も決済も動かしません。支払いの有効期限内なら、時間をおいて同じ支払いで再試行できます | なし |
+| `503 payment_service_unavailable` | OpenPay が検証の結果を返せなかった (応答なし・429・5xx・リダイレクトなどその他の状態・200 でも本文が読めない)。上流も決済も動かしません。有効期限までの残りが 155 秒以上あれば、時間をおいて同じ支払いで再試行できます | なし |
 | `502 settlement_pending` | OpenPay が 202 を返した。JPYC では、OpenPay が送った決済の確定を待ちきれなかったときのほか、同じ支払いがすでに使われていたときや、同じ支払いの決済が別に進んでいるときも 202 になります。**回答は返しません。** 請求されている (これから請求される) ことがあるので、払い直さないでください。OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それを `X-PAYMENT-RESPONSE` (`PAYMENT-SIGNATURE` で払ったときは `PAYMENT-RESPONSE` も) に入れます。取引ハッシュは OpenPay が入れたときだけあり、空 (`null`) のこともあります | 請求されうる |
 | `500 settlement_unknown` | 決済の結果が分からない (OpenPay の応答なし・5xx・リダイレクトなどその他の状態・200 でも本文が成功とも失敗とも読めない)。**回答は返しません。** | 分からない |
 
@@ -208,7 +208,7 @@ OpenPay への呼び出しには上限時間があります (出品と USDC の�
 
 ### レート制限 (Vercel WAF)
 
-支払いのヘッダーがある要求は、決済の前に OpenPay の検証と上流を動かします。1 つの送り手に繰り返し動かされるのを抑えるには、Vercel の WAF でレート制限を入れます。**リポジトリには含まれず、Deploy ボタンで建てても入りません。** 出品者が自分のプロジェクトに設定してください (料金は [Usage & Pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing))。
+支払いのヘッダーがある要求は、形や `q` に問題がなければ OpenPay の検証に進み、検証が通ると決済の前に上流を動かします。1 つの送り手に繰り返し動かされるのを抑えるには、Vercel の WAF でレート制限を入れます。**リポジトリには含まれず、Deploy ボタンで建てても入りません。** 出品者が自分のプロジェクトに設定してください (料金とプランごとのルールの数は [Rate Limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) と [Usage & Pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)。Hobby はレート制限のルールが 1 件までです)。
 
 例: 支払いのヘッダーがある `/api/consult` の要求を、IP ごとに 60 秒 20 回までにする。
 
@@ -221,12 +221,14 @@ vercel firewall rules add "Rate limit paid consult" --project your-project \
   --condition '{"type":"header","op":"ex","key":"payment-signature"}' \
   --action rate_limit --rate-limit-window 60 --rate-limit-requests 20 \
   --rate-limit-keys ip --rate-limit-action log
+vercel firewall diff --project your-project      # publish は、前からある下書きもまとめて公開します
 vercel firewall publish --project your-project
 ```
 
 - まず `log` (記録だけ) で公開し、Vercel の Firewall の画面で数え方を確かめてから、`--rate-limit-action rate_limit` (429 を返す) に変えて公開し直してください。変えるときは `rules update` に `--action rate_limit` と窓・回数・鍵も付けます。
-- 偽の支払いヘッダーを付けた `HEAD` を上限より多く送れば、何も売らずに試せます (上限までは 405、超えると 429)。
-- 回数は上流の余裕に合わせてください。上の 20 回は、coo-icp の全体の上限 (1 分 60 回) の 3 分の 1 です。支払いなしの 402 は上流を動かさないので、対象にしていません。
+- 空でない偽の支払いヘッダーを付けた `HEAD` を上限より多く送れば、何も売らずに試せます。`log` のあいだはすべて 405 のままで (超えた分は Firewall の画面に記録される)、429 に変えると、超えた分が 429 になります。
+- WAF が数えるのは、値にかかわらず支払いのヘッダーがある要求です。検証の前に断られる要求や `HEAD` も 1 回と数えます。
+- 回数は上流の余裕に合わせてください。上の 20 回は、coo-icp の全体の上限 (1 分 60 回) を目安に決めた値で、上流の枠を必ず残す保証ではありません (窓の境目をまたぐと、60 秒のあいだに 20 回より多く通ることがあり、同時に動く数も制限しません)。支払いなしの 402 は上流を動かさないので、対象にしていません。
 - **止められないもの:** 多くの IP に分けた要求。回数は Vercel の地域ごとに数えるので、地域をまたぐと合計は上限を超えます。逆に、同じ IP を共有する買い手はまとめて数えられます。
 
 ### 同じ支払いの二重処理を防ぐ仕組み (予約) と、その限界
