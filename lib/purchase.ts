@@ -5,6 +5,7 @@
 
 import { selectedAdapter } from './adapters';
 import { adapterProblem, selectedAdapterMaxInputBytes } from './adapters/catalog';
+import { UpstreamFailure, upstreamFailureReason } from './adapters/failure';
 import {
   claimAuthorization,
   hasValidityWindow,
@@ -239,6 +240,11 @@ function logFailure(what: string, rail: PurchaseRail, reply?: OpenPayReply): voi
   console.error(`[openpay-x402] ${what} (${rail.name}${status})`);
 }
 
+// 上流の失敗の記録。reason は upstreamFailureReason が返す固定の言葉だけ (例外の文面は書かない)。
+function logUpstreamFailure(rail: PurchaseRail, reason: string): void {
+  console.error(`[openpay-x402] upstream failed, not charged (${rail.name}, ${reason})`);
+}
+
 // catch した例外の記録。出品や pin の不一致は sellerPins が理由を記録済みなので、それ以外のときだけ書く。
 function logUnexpected(error: unknown, what: string): void {
   if (!isLoggedSellerRejection(error)) console.error(`[openpay-x402] ${what} (unexpected error)`);
@@ -253,15 +259,25 @@ export const UPSTREAM_DEADLINE_MS = MAX_UPSTREAM_SECONDS * 1000;
 
 type Upstream =
   | { kind: 'done'; body: string }
-  | { kind: 'failed' }
+  /** reason は、ログに書いてよい失敗の種類 (upstreamFailureReason)。 */
+  | { kind: 'failed'; reason: string }
   /** 上限まで待っても終わらなかった。finished は、上流の呼び出しが (成功でも失敗でも) 終わったときに解決する。 */
   | { kind: 'timed_out'; finished: Promise<void> };
 
+function serialize(result: unknown): string {
+  let body: string | undefined;
+  try {
+    body = JSON.stringify(result);
+  } catch {
+    // 循環や BigInt。下で undefined と同じに扱う。
+  }
+  if (body === undefined) throw new UpstreamFailure('not_serializable', 'adapter result is not JSON serializable');
+  return body;
+}
+
 async function runUpstream(q: string): Promise<Upstream> {
   const work = (async () => {
-    const serialized = JSON.stringify(await selectedAdapter()({ q }));
-    if (serialized === undefined) throw new Error('adapter result is not JSON serializable');
-    return serialized;
+    return serialize(await selectedAdapter()({ q }));
   })();
   const finished = work.then(() => undefined, () => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -270,7 +286,10 @@ async function runUpstream(q: string): Promise<Upstream> {
   });
   try {
     const outcome = await Promise.race([
-      work.then((body): Upstream => ({ kind: 'done', body }), (): Upstream => ({ kind: 'failed' })),
+      work.then((body): Upstream => ({ kind: 'done', body }), (error: unknown): Upstream => ({
+        kind: 'failed',
+        reason: upstreamFailureReason(error),
+      })),
       deadline,
     ]);
     return outcome === 'timed_out' ? { kind: 'timed_out', finished } : outcome;
@@ -461,7 +480,7 @@ async function sell(
     return jsonResponse(502, { error: 'upstream_error' });
   }
   if (upstream.kind === 'failed') {
-    logFailure('upstream failed, not charged', rail);
+    logUpstreamFailure(rail, upstream.reason);
     return jsonResponse(502, { error: 'upstream_error' });
   }
 
