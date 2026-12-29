@@ -4,8 +4,8 @@ Status: final (Sonnet 調査 + Codex GPT-5.6 Terra xhigh 計画レビュー裁�
 Date: 2026-07-15 (seller pin 対応: 2026-09-23、§15)
 
 > **読み方 (2026-12-21 追記):** この文書は日付順の記録です。§1〜§18 の挙動の多くは、全体レビュー (2026-11-15) の
-> §19 (フェーズ B)・§20 (C1)・§21 (C2)・§22 (C2b)・§23 (C3)・§24 (D) で変わりました。そのあとの変更は §25 (ログと通知)・§26 (レート制限)・§27 (上流の失敗の種類)。古い節の主な箇所には
-> 「(§NN で変更)」の注記を付けています。今の挙動は README と §19〜§27 を正とし、守れること・守れないことの
+> §19 (フェーズ B)・§20 (C1)・§21 (C2)・§22 (C2b)・§23 (C3)・§24 (D) で変わりました。そのあとの変更は §25 (ログと通知)・§26 (レート制限)・§27 (上流の失敗の種類)・§28 (coo-icp の identity の数と、回答のあとの片付け)。古い節の主な箇所には
+> 「(§NN で変更)」の注記を付けています。今の挙動は README と §19〜§28 を正とし、守れること・守れないことの
 > 対応表は §24 にあります。
 
 ## 1. ゴール
@@ -40,9 +40,9 @@ lib/sellerPins.ts         必須設定・JPYC/USDC の seller pin 検証
 lib/paymentHeader.ts      base64/JSON デコード (X-PAYMENT・USDC requirements は厳密、PAYMENT-SIGNATURE は relay と同じ規則)
 lib/openapi.ts            x402scan 用の OpenAPI 文書。検証だけ共有し、OpenPay は支払いの経路と別に読む
 instrumentation.ts        Next.js サーバー起動時の必須設定検査
-lib/adapters/types.ts     Adapter = (input: { q: string }) => Promise<unknown>
+lib/adapters/types.ts     Adapter = (input: { q: string }, keepAlive?) => Promise<unknown> (keepAlive は応答のあとも続く片付けの口。§28)
 lib/adapters/http.ts      汎用: UPSTREAM_URL に ?q= を付けて GET、JSON 中継
-lib/adapters/coo-icp.ts   @icp-sdk/core (agent) で canister の clear_conversation → send_message を update call (§18)
+lib/adapters/coo-icp.ts   @icp-sdk/core (agent) で canister の clear_conversation → send_message → 回答のあとの clear_conversation を update call (§18・§28)
 lib/adapters/failure.ts   上流の失敗の種類 (ログに書いてよい言葉の一覧。§27)
 lib/adapters/index.ts     env ADAPTER による選択 (coo-icp | http)
 lib/adapters/catalog.ts   アダプタの名前ごとの設定の有無と、/openapi.json に載せる応答の schema (本体を読まない)
@@ -56,6 +56,9 @@ test/openpay.test.ts      OpenPay への呼び出しの時間切れ・verify / s
 test/golden.test.ts       /api/consult と /openapi.json の挙動の固定 (§19。挙動を変える PR では、変えた場面だけを更新して差分を PR に書く)
 test/openapi.test.ts      /openapi.json の形・404 の条件・/api/consult の 402 が変わらないこと
 test/coo-icp.test.ts      アダプタ単体 (Actor モック)
+test/coo-icp-sdk.test.ts  アダプタと本物の SDK (通信だけ差し替え。§28)
+test/coo-icp-next.test.ts アダプタと本物の SDK・Next.js の fetch (止まった通信が期限で終わること。§28)
+test/after.test.ts        応答のあとの片付けを after() で待つこと (§28)
 README.md                 セットアップ / env / デプロイ / 掲載手順 / curl 確認
 ```
 
@@ -200,7 +203,7 @@ http アダプタも fetch モックで: q のエンコード・非 2xx で thro
 約束のスコープは「**質問・回答・支払いデータをこのゲートウェイのアプリケーションログに残さない**」:
 設定不足・出品取得失敗・pin/決済条件の不一致は固定の理由だけを `console.error` に記録する
 (§20〜§25 で、予約・verify・上流・settle・状態の問い合わせの結果も、固定の理由と rail・HTTP の状態・OpenPay の短い理由の
-コードだけで記録するようにした。§27 で、上流の失敗の種類も固定の言葉で書くようにした)。
+コードだけで記録するようにした。§27 で、上流の失敗の種類も固定の言葉で書くようにした。§28 で、coo-icp の会話を消せなかったことも固定の 1 行で書くようにした)。
 ログに q・回答・支払い内容・ウォレットアドレス・リソース URL を含めない (応答は別: 402 の `accepts` には `MY_RESOURCE_URL` に
 要求のクエリを付けた URL と出品者の受取アドレスが入り、502 settlement_pending の領収ヘッダーには、OpenPay の本文が JSON の
 オブジェクトとして読めたときだけそれが入る。はじめは「エラーレスポンスにも含めない」と
@@ -877,6 +880,8 @@ clear_conversation : () -> (nat64);   // 新しい revision
 
 ### アダプタ
 
+> §28 で変更: identity は 1,024 個。同時に動かす数 (8 件) とは別に数える。回答のあとにも会話を消す。
+
 1. `IC_IDENTITY_SEED` から identity を 8 個作る。slot 0 は従来と同じ `sha256(seed)`、slot n は
    `sha256(seed + "\n" + n)`。数を固定するのは、canister に残す会話を増やし続けないため
    (リクエストごとに新しい identity を作ると、clear に失敗した会話が誰にも消せずに残る)。
@@ -908,12 +913,12 @@ Codex (読むだけ) の指摘: 呼び出しが返らないと `finally` が走�
   - 120 秒は「完了の期限」ではなく「打ち切りを始める時刻」。SDK は失敗した通信を間を置いて数回やり直し、
     update call の結果待ち (polling) の合間の待ち時間は abort で短くならない。本物の SDK と模擬の通信で、
     完了は 121.8 秒 (通信中) と 132.5 秒 (polling 中) だった。slot が戻るのもその時点。
-  - 期限は canister 側の生成を止めない。送信済みの `send_message` は canister で最後まで動き、その後に
+  - (§28 で変更: 送信のあとで期限が来たら、会話を消して生成中の回答も保存させない) 期限は canister 側の生成を止めない。送信済みの `send_message` は canister で最後まで動き、その後に
     clear が入らなければ質問と回答が保存される。ゲートウェイは回答を受け取らず、買い手にも渡さない。
     まだ生成中の slot を次に使ったリクエストは `Busy` で 502 になりうる。
   - clear が消すのは canister の動作中の状態にある会話だけ。前回のアップグレードで stable memory に
     書かれた写しとスナップショットは残り、canister の管理者は読める (coo-icp README の Known gaps)。
-- SDK が signal を `Request` の中に入れて渡しても落とさないよう、`fetch` には `new Request(input, init)` に
+- (§28 で変更: `Request` にまとめず、URL と init のまま渡す) SDK が signal を `Request` の中に入れて渡しても落とさないよう、`fetch` には `new Request(input, init)` に
   まとめてから、その signal と期限の signal を `AbortSignal.any` で合わせて渡す (いまの SDK は init で渡す)。
 
 ### 以前の「受け入れた制限」がどう変わったか
@@ -925,6 +930,7 @@ revision のおかげで、同じ identity を 2 つのリクエストが同時�
 A は `Cleared`)。つまり片方または両方が失敗しうるが、文脈は混ざらない。プロセス内では slot の占有で
 そもそも重ならない。残る制限は「インスタンスをまたいで同じ slot が重なると片方または両方が 502 になる」
 ことと、「質問と回答がその slot で次に clear が成功するまで canister に残る」こと。
+(§28 で変更: identity を増やして重なりにくくし、回答のあとにも clear する。)
 
 ### テスト (`test/coo-icp.test.ts`)
 
@@ -1947,3 +1953,70 @@ canister が断ったのか、モデルが失敗したのか、通信が切れ�
 - 修正差分の確認 (Codex): Nit 4 件だけ。直した。
 - 最終監査 (Fable 5.2 High): merge してよい。Critical・Important なし。Nit 3 件 (送れない URL も `network` になる・状態の範囲の
   テスト・文書の直し残し) を直した。
+
+## 28. coo-icp の identity を 1,024 個にし、回答のあとに会話を消す (2026-12-29)
+
+### きっかけ
+
+§18 に書いた残る制限のうち、「インスタンスをまたいで同じ identity が重なると、片方または両方が 502 になる」を小さくする。
+identity の占有はインスタンスの中だけなので、8 個では、2 件が別々のインスタンスに来ただけで 8 回に 1 回は重なる。
+
+### 決めたこと
+
+1. **identity は 1,024 個。同時に動かす数は 8 件のまま。** 「同時に回答を待つ数」と「identity の占有」を分けて数える。
+   2 件が別々のインスタンスに来たときに重なる割合は、8 個の 12.5% から 0.1% になる。番号 0〜7 の principal は前と同じ。
+   canister に残る会話は多くて 1,024 件で、消せていれば中身は空なので、保存の上限 (100,000 件・32 MiB) に対して小さい。
+   共有ストアで占有を分け合う案は、いまの規模には重いので採らない。自動の再試行もしない。
+2. **回答のあと、その会話を消す。** 数を増やすと、同じ identity が次に使われるまでの間が長くなり、質問と回答が長く残るため。
+   - 回答を受けた直後に始め、買い手への応答は待たせない。通信は専用の agent で、15 秒で打ち切りを始める。
+   - 打ち切りを始めてから終わるまでは、さらにかかる。SDK が結果を待つ間隔は 1.2 倍ずつ伸び、中断しても縮まないため、120 秒の期限なら
+     最大で 30 秒ほど、15 秒の期限なら 10 秒ほどを見込む。いちばん遅い要求でも、片付けまで含めて 300 秒に収まる (test/reservation.test.ts)。
+   - 失敗しても購入の結果は変えず、`coo-icp conversation not cleared` とだけ書く。
+   - 同時に動かす 8 件の枠は回答の時点で返す。identity は、消し終わるまで返さない。
+3. **消すのは、成功したときと、質問を送ったあと結果が分からないとき (期限切れ・通信の失敗) だけ。** canister が `Err` で断った要求は
+   何も残していない。そこで消すと、同じ identity を使っている別の買い手の生成を止めてしまう。例外は `InProgress` で、SDK が別の要求として
+   送り直す前の、自分の要求がまだ動いている印なので、結果が分からないときと同じに扱う。
+4. **結果の分からない呼び出しがあった identity は、通信が終わってから 11 分、そのインスタンスでは使わない。** 後から届いた clear は次の要求の
+   生成を止め、後から届いた質問は、生成が終わるまで次の要求を `Busy` にするため。11 分は、SDK 6.0.0 が付ける有効期限の 5 分と、canister が
+   1 つの生成を待つ 5 分に、時計のずれの分を足した長さ。タイマーは持たず、次に identity を選ぶときに時刻を見る。
+   使える identity がなくなったら `no_identity` で断る (未課金)。1 つのインスタンスで、結果の分からない呼び出し
+   (通信の失敗・時計のずれ・canister の停止など) が 11 分に 1,000 件ほど続いたときに起きる。
+5. **`after()` で片付けの終わりを待つ。** route が `after` を渡し、上流を動かすときに 1 回だけ登録する。登録した処理は、上流の呼び出しが
+   終わるのを待ってから片付けを待つ (時間切れの要求では、片付けが 502 の応答のあとに始まるため)。登録できなくても回答は返す。
+   アダプタは片付けの Promise を第 2 引数 `keepAlive` に渡す。第 1 引数は変えない。
+6. **SDK の時刻合わせは使わない。** SDK 6.0.0 は、応答の証明書の時刻が手元の時計と 5 分を超えてずれているか、IC が要求の有効期限を断ると、
+   時刻を合わせてやり直す。ところが、合わせる通信がすべて失敗しても失敗とせず、合うまで繰り返す。期限で通信を打ち切ったあとは待ち時間も
+   なく回り続け、順番も identity も戻らず、同じインスタンスのほかの要求まで止まる (前からある問題)。`shouldSyncTime: false` は agent を作るとき
+   だけの設定なので、`agent.syncTime` を必ず失敗するものに置き換えた。サーバーの時計が数分以上ずれた環境では、購入は 502 (未課金) になる
+   (要求の有効期限は分単位で切り捨てるので、ずれが 5 分に満たなくても断られることがある)。
+   SDK を上げるときは、test/coo-icp-sdk.test.ts (本物の SDK と、通信だけの差し替え) で確かめる。
+7. **SDK の通信は、`Request` を作らずに URL と init のまま `fetch` に渡す。** §18 では `Request` にまとめて渡していた。Next.js 16.4.5 の `fetch` は、
+   受け取った `Request` を作り直してから送る。間の `Request` が GC で消えると中断の合図がそこで途切れ、期限が来ても、止まった通信は終わらず、
+   順番も identity も戻らない (前からある問題)。URL と init で渡せば作り直されない。この渡し方では、リダイレクトされると
+   質問の入った本文が別の宛先へ送り直されうるので、`redirect: 'manual'` で従わない。Next.js を上げるときは、test/coo-icp-next.test.ts
+   (本物の SDK と Next.js の `fetch`・手元のサーバー・GC の実行) で確かめる。
+8. 買い手への応答・予約・verify → 上流 → settle の順番は変えていない。golden のスナップショットは変えていない (テストの側で、
+   アダプタの呼び出しの記録を第 1 引数だけにした)。
+
+### 残る制限
+
+- 重なることは 0 にはならない。重なったときの動き (混ざらずに、片方または両方が 502・未課金) は §18 のまま。加えて、回答を受けてから
+  消し終わるまでの間に別のインスタンスが同じ identity を使い始めると、その回答は保存されず 502 (未課金) になる。休ませている identity も、
+  別のインスタンスは知らずに使うことがある。
+- 通信が切れたあと、IC が v4 の API に 404 を返すと、SDK は同じ呼び出しを別の要求として v2 で送り直す。2 通目の結果だけを見て identity を
+  返すので、1 通目があとから届くと、質問なら会話が残り、clear なら次の要求の生成を止めることがある。まれなので追わない。
+- 消せなかった会話は、同じ identity が次に使われるまで残る。seed を替えると、前の seed の消し残りは、前の seed がないと消せない。
+- 1 回の購入で canister の update call が 2 回から 3 回になる。clear はモデルを呼ばないので、1 分に 60 回の上限には数えない。
+- 本番では、片付けの結果はログの `coo-icp conversation not cleared` でしか分からない。`after()` の登録に失敗したことはログに書かない。
+
+### レビューの経過
+
+- 計画レビュー (Fable 5.2 High): 段階 1 (§27) と合わせて受けた。結果の分からない identity を休ませること、`after()` が上流の終わりを
+  待つことなどを入れた。
+- コードレビュー (Codex gpt-6.3-astra xHigh・読むだけ): Critical なし。Important 4 件 (時刻合わせが終わらない・`InProgress` は自分の要求が
+  動いている印・休ませる時間が短い・identity の早すぎる返却をテストが検出しない) と Nit 4 件を直した。
+- 修正差分の確認 (Codex・5 回): Important は、時刻合わせの通信が期限のあとも残る・202 の本文が残る・Next.js の `fetch` で中断が途切れる・
+  リダイレクト先に本文を送り直す、の 4 件。すべて直し、最後の回は Nit 2 件だけ (テストが通信の速さに左右されうる。直した)。
+- 最終監査 (Fable 5.2 High): Critical・Important なし、Nit 5 件。3 件を直し、残りは、確定した拒否でも identity を休ませること (決めたことの 4) と、
+  `after()` の登録の失敗をログに書かないこと (残る制限) として書いた。監査のあとの修正も確認を受け、Important 1 件 (要求の中身を確かめる
+  テストがない) と Nit 2 件を直して、指摘なしになった。

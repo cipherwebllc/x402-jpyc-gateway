@@ -47,7 +47,7 @@ npm run dev
 | `ADAPTER` | いいえ | `coo-icp`（既定）または `http` |
 | `COO_CANISTER_ID` | `coo-icp` 時 | coo-icp の canister ID |
 | `IC_HOST` | いいえ | IC エンドポイント。既定は `https://icp-api.io` |
-| `IC_IDENTITY_SEED` | `coo-icp` 時 | ランダムな秘密値。ここから canister を呼ぶ identity (Ed25519) を 8 個、決定的に作ります。coo-icp は匿名の呼び出しを受け付けないので、未設定だと支払いの有無によらず `500 accepts_unavailable` を返し、決済条件を見せません。値を知る人はゲートウェイの会話を読めるので、公開しないこと |
+| `IC_IDENTITY_SEED` | `coo-icp` 時 | ランダムな秘密値。ここから canister を呼ぶ identity (Ed25519) を 1,024 個、決定的に作ります。coo-icp は匿名の呼び出しを受け付けないので、未設定だと支払いの有無によらず `500 accepts_unavailable` を返し、決済条件を見せません。値を知る人はゲートウェイの会話を読めるので、公開しないこと |
 | `UPSTREAM_URL` | `http` 時 | JSON を返す上流 API URL |
 
 必須設定の欠落、出品 ID の前後の空白、不正な受取アドレスは、起動時に `OpenPay seller gate: ...` でまとめて報告します。受取先にゼロアドレスや既知の burn アドレス (`0x000000000000000000000000000000000000dEaD`、`0xdead000000000000000000000000000000000000`) は指定できません。設定エラー中は API (`/api/consult`・`/openapi.json`) を利用できません。
@@ -63,10 +63,12 @@ coo-icp は 0.7.0 で `chat` を削除しました。このゲートウェイは
 coo-icp canister は caller (principal) ごとに会話を 1 つ持ち、LLM のコンテキストに使います。ゲートウェイは「1 支払い = 独立した 1 問 1 答」のために次のようにします。
 
 - 毎回 `clear_conversation` で会話を空にし、返ってきた revision の続きとしてだけ `send_message` を送ります。
-- `IC_IDENTITY_SEED` から作った 8 個の identity のうち、空いている 1 つを 1 リクエストが使い終わるまで占有します。同時のリクエストは別々の会話になり、9 件目からは空きを待ちます。空きを待てるのは 32 件までで、それを超えたリクエストは待たずに `502 upstream_error` (未課金) になります。
-- 1 リクエストは、空きを待つ時間も含めて 120 秒たつと打ち切りを始めます。通信の中断が終わるまでに、さらに 10 秒ほどかかることがあります。打ち切ったリクエストは `502 upstream_error` (未課金) になり、占有していた identity は空きに戻ります。ゲートウェイは回答を受け取らず、買い手にも渡しませんが、canister 側では生成が続き、質問と回答が保存されることがあります。
+- `IC_IDENTITY_SEED` から作った 1,024 個の identity のうち、空いている 1 つを 1 リクエストが占有します。同時のリクエストは別々の会話になります。1 つのインスタンスが同時に回答を待つのは 8 件までで、9 件目からは順番を待ちます。待てるのは 32 件までで、それを超えたリクエストは待たずに `502 upstream_error` (未課金) になります。
+- 回答を受け取ったら、すぐに `clear_conversation` をもう一度呼び、質問と回答を会話から消します。買い手への応答は、これを待ちません。15 秒たつと打ち切りを始め、消せなかったときはログに `coo-icp conversation not cleared` と残します (購入の結果は変わりません)。
+- 1 リクエストは、順番を待つ時間も含めて 120 秒たつと打ち切りを始めます。通信の中断が終わるまでに、さらに 30 秒ほどかかることがあります (そのときは 125 秒で先に応答を返します)。打ち切ったリクエストは `502 upstream_error` (未課金) になります。質問を送ったあとなら、回答のあとと同じように会話を消します。canister の生成は止まりませんが、消したあとでは、その回答は会話に保存されません。消せなければ、質問と回答が保存されることがあります。
+- 結果の分からない呼び出しがあった identity は、通信が終わってから 11 分間、そのインスタンスでは使いません (送った要求が、あとから canister に届いて動くことがあるため)。順番が来たときに使える identity が 1 つもなければ、`502 upstream_error` (未課金) になります。
 - 複数のインスタンスが同じ identity を同時に使った場合は、canister が片方または両方を `Busy`・`Conflict`・`Cleared` で断ります (例: A の生成中に B が clear すると A は `Cleared` になり、B の `send_message` も A がまだ動いているので `Busy` になります)。断られたリクエストは `502 upstream_error` (未課金) になり、他の買い手の質問が文脈に混ざることはありません。
-- 質問と回答は、その identity で次に `clear_conversation` が成功するまで canister の会話に残ります。読めるのは `IC_IDENTITY_SEED` を持つ人と canister の管理者です。clear が消すのは動作中の会話だけです。canister がアップグレード時に書いた保存データやスナップショットには、消したあとも写しが残ることがあり、管理者はそれを読めます (coo-icp の README の Known gaps)。
+- 消せなかった質問と回答は、同じ identity が次に使われて `clear_conversation` が成功するまで、canister の会話に残ります。identity が多いので、次に使われるのがずっと先になることもあります。`IC_IDENTITY_SEED` を替えると、前の seed の消し残りは、前の seed を使わないと消せません。会話を読めるのは `IC_IDENTITY_SEED` を持つ人と canister の管理者です。canister の中では暗号化されていないので、canister が動く subnet のノードの運営者も読めます。clear が消すのは動作中の会話だけです。canister がアップグレード時に書いた保存データやスナップショットには、消したあとも写しが残ることがあり、管理者はそれを読めます (coo-icp の README の Known gaps)。
 - canister の上限のうち、質問の長さ (UTF-8 で 4,000 バイトまで) はゲートウェイが verify の前に確かめ、超えたら `400 q_too_long` (未課金) です。同時 20 件・モデル呼び出しは 1 分に 60 回の上限を超えた場合は `502 upstream_error` (未課金) です。
 
 ## Vercel へのデプロイ
@@ -207,10 +209,11 @@ OpenPay への呼び出しには上限時間があります (出品と USDC の�
 | `busy` | coo-icp: 同じ identity の要求がまだ動いているか、canister 全体の上限 (同時の数・1 分の回数・保存の量) に当たった。canister の応答からは、どちらか分かりません |
 | `failed` | coo-icp: モデルから使える回答を得られなかった、または間に合わずに回答を保存できなかった |
 | `invalid` | coo-icp: canister が質問を受け付けなかった (空白だけの `q` など) |
-| `in_progress` | coo-icp: 同じ番号の要求がまだ処理中 (番号は毎回変えるので、ふつうは起きません) |
-| `queue_full`・`queue_timeout` | coo-icp: このインスタンスで identity の空きを待つ列があふれた・待つうちに 120 秒たった |
+| `in_progress` | coo-icp: 同じ番号の要求がまだ処理中。番号は毎回変えるので、SDK が通信の失敗のあとに別の要求として送り直したときだけ起きます |
+| `queue_full`・`queue_timeout` | coo-icp: このインスタンスで順番を待つ列があふれた・待つうちに 120 秒たった |
+| `no_identity` | coo-icp: 使える identity が残っていない (canister との通信の失敗が短い間に続いたとき) |
 | `deadline` | coo-icp: 呼び出しの途中で 120 秒たった |
-| `agent_error`・`clear_error`・`send_error` | coo-icp: canister の呼び出しの失敗 (接続の準備・会話を空にする・質問を送る)。通信の失敗のほか、canister が処理を途中でやめたときも含みます |
+| `agent_error`・`clear_error`・`send_error` | coo-icp: canister の呼び出しの失敗 (接続の準備・会話を空にする・質問を送る)。通信の失敗のほか、canister が処理を途中でやめたときと、このサーバーの時計が IC と数分以上ずれているときも含みます |
 | `http_<状態>`・`timeout`・`network`・`invalid_json` | `http` アダプタ: 上流の 2xx 以外の状態・30 秒の時間切れ・通信の失敗・JSON でない本文 (空の本文を含む) |
 | `not_serializable`・`error` | 結果を JSON にできない・そのほか |
 
@@ -288,7 +291,7 @@ verify の前に、支払い (authorization) ごとの予約を取ります。�
 
 ## プライバシー
 
-このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・予約で断ったこと・予約の token の有無・上流の失敗・OpenPay の検証や決済の結果が得られなかったこと・決済の状態の問い合わせの結果・上流が動いたあとに決済を断られたことについて、固定の理由 (と rail の名前、HTTP の状態、上流の失敗の種類、OpenPay の短い理由のコード) だけをサーバーログに記録します。ログに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は書きません。応答は別です。`200` の `X-PAYMENT-RESPONSE` には決済の結果 (支払い者や取引の番号など) が入ります。402 の決済条件 (`accepts`) には、`MY_RESOURCE_URL` に要求のクエリ (`q` を含む) を付けた URL と出品者の受取アドレスが入ります。`502 settlement_pending` の `X-PAYMENT-RESPONSE` には、OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それが入ります (どれも要求した本人への応答です)。このアプリが `/api/consult`・`/openapi.json` の GET と HEAD に返す応答は、すべて `Cache-Control: no-store` です (Next.js やプラットフォームが自動で返す応答、たとえば対応しないメソッドへの 405 は含みません)。
+このゲートウェイのアプリケーションは、設定不足・出品取得失敗・受取先や決済条件の不一致・予約で断ったこと・予約の token の有無・上流の失敗・coo-icp の会話を消せなかったこと・OpenPay の検証や決済の結果が得られなかったこと・決済の状態の問い合わせの結果・上流が動いたあとに決済を断られたことについて、固定の理由 (と rail の名前、HTTP の状態、上流の失敗の種類、OpenPay の短い理由のコード) だけをサーバーログに記録します。ログに質問、回答、支払いデータ、ウォレットアドレス、リソース URL は書きません。応答は別です。`200` の `X-PAYMENT-RESPONSE` には決済の結果 (支払い者や取引の番号など) が入ります。402 の決済条件 (`accepts`) には、`MY_RESOURCE_URL` に要求のクエリ (`q` を含む) を付けた URL と出品者の受取アドレスが入ります。`502 settlement_pending` の `X-PAYMENT-RESPONSE` には、OpenPay の応答の本文が JSON のオブジェクトとして読めたときだけ、それが入ります (どれも要求した本人への応答です)。このアプリが `/api/consult`・`/openapi.json` の GET と HEAD に返す応答は、すべて `Cache-Control: no-store` です (Next.js やプラットフォームが自動で返す応答、たとえば対応しないメソッドへの 405 は含みません)。
 
 ただし、構造上 `q` はリソース URL のクエリとして OpenPay に、また上流（coo-icp または `UPSTREAM_URL`）に届きます。Vercel などのプラットフォームアクセスログにも記録される可能性があります。Log Drain を設定すると、その送り先にも渡りえます。このリポジトリだけでそれら外部ログを制御することはできません。
 

@@ -323,7 +323,8 @@ async function world(config: Config, opts: Opts = {}): Promise<World> {
     timeline.push('selectedAdapter');
     if (adapterMode === 'selectThrows') throw new Error('unknown adapter');
     return async (...args: [{ q: string }]) => {
-      adapterCalls.push(args);
+      // Only the input: the second argument is a function the route passes for work that outlives the answer.
+      adapterCalls.push(args.slice(0, 1));
       timeline.push('adapter');
       if (adapterMode === 'rejects') throw new Error('upstream unavailable');
       if (adapterMode === 'undefined') return undefined;

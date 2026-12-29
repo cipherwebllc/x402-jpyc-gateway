@@ -4,8 +4,9 @@ const REASONS = [
   // coo-icp: canister が send_message を断った理由。busy は、同じ identity の要求が動いているときと、canister 全体の
   // 上限 (同時の数・1 分の回数・保存の量) のときがあり、canister の応答からは区別できない。
   'invalid', 'failed', 'busy', 'cleared', 'in_progress', 'conflict',
-  // coo-icp: このインスタンスの待ち行列があふれた / 空きを待つうちに期限が来た / 呼び出しの途中で期限が来た。
-  'queue_full', 'queue_timeout', 'deadline',
+  // coo-icp: このインスタンスの待ち行列があふれた / 空きを待つうちに期限が来た / 使える identity が残っていない /
+  // 呼び出しの途中で期限が来た。
+  'queue_full', 'queue_timeout', 'no_identity', 'deadline',
   // coo-icp: SDK の呼び出しが失敗した (agent の作成・clear_conversation・send_message)。
   'agent_error', 'clear_error', 'send_error',
   // http: 時間切れ / 通信の失敗 / 本文が JSON でない。

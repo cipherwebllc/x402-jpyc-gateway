@@ -275,11 +275,24 @@ function serialize(result: unknown): string {
   return body;
 }
 
-async function runUpstream(q: string): Promise<Upstream> {
+/** 応答を返したあとも task が終わるまでインスタンスを止めない口 (Next の after)。 */
+export type AfterResponse = (task: () => Promise<void>) => void;
+
+async function runUpstream(q: string, afterResponse?: AfterResponse): Promise<Upstream> {
+  const cleanups: Array<Promise<void>> = [];
   const work = (async () => {
-    return serialize(await selectedAdapter()({ q }));
+    return serialize(await selectedAdapter()({ q }, (task) => { cleanups.push(task.catch(() => undefined)); }));
   })();
   const finished = work.then(() => undefined, () => undefined);
+  try {
+    // 片付けは上流の呼び出しが終わるときに始まる。時間切れの要求では応答のあとになるので、先に上流の終わりを待つ。
+    afterResponse?.(async () => {
+      await finished;
+      await Promise.all(cleanups);
+    });
+  } catch {
+    // 登録できなくても回答は返す。片付けは始まるが、途中で止まることがある。
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<'timed_out'>((resolve) => {
     timer = setTimeout(() => resolve('timed_out'), UPSTREAM_DEADLINE_MS);
@@ -353,7 +366,7 @@ function delivered(body: string, receiptHeaders: Record<string, string>): Respon
 type Retention = { then: 'release' | 'retain' | 'release_when_upstream_ends' };
 
 // 失敗の 402 は rail によらず、支払える全 rail の決済条件で返す。
-export async function consult(request: Request): Promise<Response> {
+export async function consult(request: Request, afterResponse?: AfterResponse): Promise<Response> {
   // 状態の問い合わせの打ち切り (STATUS_POLL_CUTOFF_MS) は、ここから測る。
   const startedAt = performance.now();
   const paymentHeader = request.headers.get('X-PAYMENT');
@@ -427,7 +440,7 @@ export async function consult(request: Request): Promise<Response> {
 
   const retention: Retention = { then: 'release' };
   try {
-    return await sell(rail, claimed.claim, retention, q, accepts, usdc, startedAt);
+    return await sell(rail, claimed.claim, retention, q, accepts, usdc, startedAt, afterResponse);
   } finally {
     if (retention.then === 'release') releaseAuthorization(claimed.claim);
     else if (retention.then === 'retain') retainAuthorization(claimed.claim);
@@ -443,6 +456,7 @@ async function sell(
   accepts: PaymentRequirements[],
   usdc: UsdcFace | null,
   startedAt: number,
+  afterResponse?: AfterResponse,
 ): Promise<Response> {
   let verifyReply: OpenPayReply | Response;
   try {
@@ -470,10 +484,10 @@ async function sell(
   }
   rail.verified(verifyReply);
 
-  const upstream = await runUpstream(q);
+  const upstream = await runUpstream(q, afterResponse);
   if (upstream.kind === 'timed_out') {
-    // Vercel がこの応答のあとでインスタンスを止めると、外すのはその再開まで遅れる (そのあいだの再送は 409)。
-    // 安全な側に倒れるので、そのままにする。
+    // ふつうは after が上流の終わりまでインスタンスを動かしておく。after を登録できずに Vercel がこの応答のあとで
+    // インスタンスを止めると、外すのはその再開まで遅れる (そのあいだの再送は 409)。安全な側に倒れるので、そのままにする。
     retention.then = 'release_when_upstream_ends';
     void upstream.finished.then(() => releaseAuthorization(held));
     logFailure('upstream timed out, not charged', rail);
