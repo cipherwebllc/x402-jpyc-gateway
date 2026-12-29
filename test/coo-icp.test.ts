@@ -115,7 +115,9 @@ vi.mock('@icp-sdk/core/identity', () => ({
 }));
 
 const SEED = 'stable secret';
-const slotZeroCaller = createHash('sha256').update(SEED).digest('hex');
+const callerOf = (identity: number) =>
+  createHash('sha256').update(identity === 0 ? SEED : `${SEED}\n${identity}`).digest('hex');
+const slotZeroCaller = callerOf(0);
 
 async function loadAdapter() {
   return (await import('@/lib/adapters/coo-icp')).cooIcpAdapter;
@@ -129,12 +131,15 @@ function holdModel(): { release: () => void } {
   return { release };
 }
 
+/** Whether the clear being called follows a send_message, with one request at a time. */
+const isCleanup = () => canister.calls.at(-2) === 'send_message';
+
 async function settle(): Promise<void> {
   for (let i = 0; i < 50; i += 1) await Promise.resolve();
 }
 
-/** Starts eight requests held in the model, so every identity is taken. */
-async function takeAllIdentities(adapter: Awaited<ReturnType<typeof loadAdapter>>) {
+/** Starts eight requests held in the model, so every turn is taken. */
+async function takeAllTurns(adapter: Awaited<ReturnType<typeof loadAdapter>>) {
   const { release } = holdModel();
   const requests = Array.from({ length: 8 }, (_, i) => adapter({ q: `q${i}` }));
   await settle();
@@ -190,11 +195,10 @@ describe('cooIcpAdapter', () => {
 
   it('does not carry an earlier buyer\'s exchange into the next answer', async () => {
     const adapter = await loadAdapter();
-    // Force both requests onto one identity (a freed one goes to the end of the list),
-    // the worst case for leaking context.
-    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    // An exchange that was not cleared after its answer (by another instance, say).
+    entryFor(slotZeroCaller).turns.push('first buyer secret', 'first answer');
 
-    await adapter({ q: 'first buyer secret' });
     const second = await adapter({ q: 'second question' }) as { answer: string };
 
     expect(second.answer).toBe('answer to second question (context: none)');
@@ -247,27 +251,16 @@ describe('cooIcpAdapter', () => {
       .not.toContain('remote');
   });
 
-  it('derives its callers from the seed alone, the first being sha256(seed)', async () => {
-    const callersOf = async () => {
+  it('derives 1,024 callers from the seed alone, the first being sha256(seed)', async () => {
+    const random = vi.spyOn(Math, 'random');
+    for (const [value, identity] of [[0, 0], [0.5, 512], [0.99999, 1023]] as const) {
       vi.resetModules();
       canister.entries.clear();
-      const adapter = await loadAdapter();
-      const { release } = holdModel();
-      const requests = Array.from({ length: 8 }, (_, i) => adapter({ q: `q${i}` }));
+      random.mockReturnValue(value);
+      await (await loadAdapter())({ q: 'hello' });
       await settle();
-      const callers = [...canister.entries.keys()].sort();
-      release();
-      await Promise.all(requests);
-      return callers;
-    };
-
-    const first = await callersOf();
-    const second = await callersOf();
-
-    expect(first).toHaveLength(8);
-    expect(new Set(first).size).toBe(8);
-    expect(first).toContain(slotZeroCaller);
-    expect(second).toEqual(first);
+      expect([...canister.entries.keys()]).toEqual([callerOf(identity)]);
+    }
   });
 
   it('gives concurrent buyers separate conversations', async () => {
@@ -287,7 +280,7 @@ describe('cooIcpAdapter', () => {
     ]);
   });
 
-  it('queues requests beyond the number of identities instead of sharing one', async () => {
+  it('runs eight requests at a time and queues the rest', async () => {
     const adapter = await loadAdapter();
     const { release } = holdModel();
 
@@ -301,7 +294,6 @@ describe('cooIcpAdapter', () => {
       Array.from({ length: 11 }, (_, i) => `answer to q${i} (context: none)`),
     );
     expect(canister.inFlightMax).toBe(8);
-    expect(canister.entries.size).toBe(8);
   });
 
   it.each<[string, () => void]>([
@@ -312,9 +304,9 @@ describe('cooIcpAdapter', () => {
     ['clear_conversation throws', () => {
       canister.network = async (step) => { if (step === 'clear_conversation') throw new Error('transport failed'); };
     }],
-  ])('frees its identity after a failure (%s)', async (_, fail) => {
+  ])('gives its turn back after a failure (%s)', async (_, fail) => {
     const adapter = await loadAdapter();
-    // Eight at once take every identity, so each one goes through the failure.
+    // Eight at once take every turn, so each one goes through the failure.
     fail();
     const failures = await Promise.all(
       Array.from({ length: 8 }, () => adapter({ q: 'x' }).then(() => null, (e: unknown) => e)),
@@ -323,7 +315,7 @@ describe('cooIcpAdapter', () => {
     canister.failWith = null;
     canister.network = () => Promise.resolve();
 
-    const { requests, release } = await takeAllIdentities(adapter);
+    const { requests, release } = await takeAllTurns(adapter);
     release();
     await expect(Promise.all(requests)).resolves.toHaveLength(8);
   });
@@ -410,6 +402,224 @@ describe('cooIcpAdapter', () => {
     await expect(adapter({ q: 'hello' })).resolves.toMatchObject({ answer: expect.any(String) });
   });
 
+  describe('clearing the conversation after the answer', () => {
+    const DEADLINE_MS = 120_000;
+    const CLEANUP_DEADLINE_MS = 15_000;
+    const REST_MS = 11 * 60_000;
+    // A returned identity goes to the end of the list and the tests always take the last one, so an identity that
+    // comes back too early is used again at once.
+    const FIRST = callerOf(1023);
+    const SECOND = callerOf(1022);
+    const NOT_CLEARED = '[openpay-x402] coo-icp conversation not cleared';
+    const callers = () => canister.agentOptions.map((o) => (o as { identity: { caller: string } }).identity.caller);
+    const outcome = (call: Promise<unknown>) => call.then(() => 'answered', upstreamFailureReason);
+    /** The identities of `count` requests sent at once. */
+    const nextCallers = async (adapter: Awaited<ReturnType<typeof loadAdapter>>, count = 1) => {
+      canister.failWith = null;
+      canister.network = () => Promise.resolve();
+      canister.agentOptions.length = 0;
+      const { release } = holdModel();
+      const requests = Array.from({ length: count }, () => adapter({ q: 'next' }));
+      await settle();
+      const used = callers();
+      release();
+      await Promise.all(requests);
+      await settle();
+      return used;
+    };
+    /** FIRST is not used for 11 minutes from now, and then comes back, once. */
+    const expectRest = async (adapter: Awaited<ReturnType<typeof loadAdapter>>) => {
+      await vi.advanceTimersByTimeAsync(REST_MS - 1);
+      expect(await nextCallers(adapter)).toEqual([SECOND]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await nextCallers(adapter, 2)).toEqual([FIRST, SECOND]);
+    };
+    let kept: Array<Promise<void>>;
+    const keepAlive = (task: Promise<void>) => { kept.push(task); };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.spyOn(Math, 'random').mockReturnValue(0.99999);
+      kept = [];
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    it('answers first, then leaves nothing in the conversation', async () => {
+      let finishClear!: () => void;
+      const slowClear = new Promise<void>((resolve) => { finishClear = resolve; });
+      canister.network = async (step) => { if (step === 'clear_conversation' && isCleanup()) await slowClear; };
+      const adapter = await loadAdapter();
+
+      await expect(adapter({ q: 'hello' }, keepAlive)).resolves.toEqual({ answer: 'answer to hello (context: none)' });
+      expect(canister.entries.get(FIRST)!.turns).toHaveLength(2);
+      expect(kept).toHaveLength(1);
+
+      finishClear();
+      await kept[0];
+      expect(canister.entries.get(FIRST)!.turns).toEqual([]);
+      expect(canister.calls).toEqual(['clear_conversation', 'send_message', 'clear_conversation']);
+      expect(new Set(callers())).toEqual(new Set([FIRST]));
+      expect(console.warn).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+      // The identity is back, and only once.
+      expect(await nextCallers(adapter, 2)).toEqual([FIRST, SECOND]);
+    });
+
+    it('clears without a keepAlive too', async () => {
+      await (await loadAdapter())({ q: 'hello' });
+      await settle();
+      expect(canister.entries.get(FIRST)!.turns).toEqual([]);
+    });
+
+    it('does not use an identity while it is being cleared, and gives the turn back at the answer', async () => {
+      let finishClear!: () => void;
+      const slowClear = new Promise<void>((resolve) => { finishClear = resolve; });
+      const adapter = await loadAdapter();
+      const { requests, release } = await takeAllTurns(adapter);
+      canister.network = async (step) => { if (step === 'clear_conversation') await slowClear; };
+      release();
+      await Promise.all(requests);
+      await settle();
+
+      // All eight clears hang. Eight more requests run at once, on eight other identities.
+      canister.network = () => Promise.resolve();
+      const { requests: more, release: releaseMore } = await takeAllTurns(adapter);
+      expect([...canister.entries.keys()].sort()).toEqual(Array.from({ length: 16 }, (_, i) => callerOf(1008 + i)).sort());
+      finishClear();
+      releaseMore();
+      await Promise.all(more);
+    });
+
+    it.each<[string, () => void]>([
+      ['fails', () => { canister.network = async (step) => {
+        if (step === 'clear_conversation' && isCleanup()) throw new Error('remote text with details');
+      }; }],
+      ['hangs', () => {
+        vi.stubGlobal('fetch', (_input: unknown, init?: RequestInit) => new Promise<Response>((_, reject) => {
+          init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason), { once: true });
+        }));
+        canister.network = async (step, fetch) => {
+          if (step === 'clear_conversation' && isCleanup()) await fetch('https://ic.example/', { method: 'POST' });
+        };
+      }],
+    ])('keeps the answer when the clear %s, writes one fixed line, and rests the identity for 11 minutes', async (how, arrange) => {
+      arrange();
+      const adapter = await loadAdapter();
+
+      await expect(adapter({ q: 'hello' }, keepAlive)).resolves.toEqual({ answer: 'answer to hello (context: none)' });
+      if (how === 'hangs') {
+        await vi.advanceTimersByTimeAsync(CLEANUP_DEADLINE_MS - 1);
+        expect(console.warn).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+      }
+      await expect(kept[0]).resolves.toBeUndefined();
+      expect(vi.mocked(console.warn).mock.calls).toEqual([[NOT_CLEARED]]);
+      expect(vi.getTimerCount()).toBe(0);
+
+      await expectRest(adapter);
+    });
+
+    it.each(['Invalid', 'Failed', 'Busy', 'Cleared', 'Conflict'])(
+      'does not clear after the canister refused with %s (it could stop another buyer\'s answer)', async (kind) => {
+        canister.failWith = { [kind]: null };
+        const adapter = await loadAdapter();
+
+        await expect(adapter({ q: 'hello' }, keepAlive)).rejects.toThrow(kind);
+        await settle();
+        expect(canister.calls).toEqual(['clear_conversation', 'send_message']);
+        expect(kept).toEqual([]);
+        // Nothing is on its way to the canister, so the identity is free at once.
+        expect(await nextCallers(adapter)).toEqual([FIRST]);
+      },
+    );
+
+    it('clears after InProgress: its own question, sent twice by the SDK, is still running', async () => {
+      canister.failWith = { InProgress: null };
+      const adapter = await loadAdapter();
+
+      expect(await outcome(adapter({ q: 'hello' }, keepAlive))).toBe('in_progress');
+      await kept[0];
+      expect(canister.calls).toEqual(['clear_conversation', 'send_message', 'clear_conversation']);
+      await expectRest(adapter);
+    });
+
+    it('leaves the other instance\'s answer alone after losing the identity to it', async () => {
+      const adapter = await loadAdapter();
+      const mine = holdModel();
+      const request = outcome(adapter({ q: 'my question' }, keepAlive));
+      await settle();
+      const theirRevision = clearAs(FIRST);
+      mine.release();
+      expect(await request).toBe('cleared');
+
+      const theirs = holdModel();
+      const answer = sendAs(FIRST, 'their-request', theirRevision, 'their question');
+      await settle();
+      theirs.release();
+      await expect(answer).resolves.toMatchObject({ Ok: { reply: 'answer to their question (context: none)' } });
+    });
+
+    it('clears after a question whose outcome is unknown, and rests the identity even so', async () => {
+      canister.network = async (step) => { if (step === 'send_message') throw new Error('connection lost'); };
+      const adapter = await loadAdapter();
+
+      expect(await outcome(adapter({ q: 'hello' }, keepAlive))).toBe('send_error');
+      await kept[0];
+      expect(canister.calls).toEqual(['clear_conversation', 'send_message', 'clear_conversation']);
+      expect(console.warn).not.toHaveBeenCalled();
+      await expectRest(adapter);
+    });
+
+    it('rests the identity, without another clear, when the first clear\'s outcome is unknown', async () => {
+      canister.network = async (step) => { if (step === 'clear_conversation') throw new Error('connection lost'); };
+      const adapter = await loadAdapter();
+
+      expect(await outcome(adapter({ q: 'hello' }, keepAlive))).toBe('clear_error');
+      expect(canister.calls).toEqual(['clear_conversation']);
+      expect(kept).toEqual([]);
+      await expectRest(adapter);
+    });
+
+    it('hands over the clear of a question that ran into the deadline before the request ends', async () => {
+      const { release } = holdModel();
+      const adapter = await loadAdapter();
+      vi.stubGlobal('fetch', (_input: unknown, init?: RequestInit) => new Promise<Response>((_, reject) => {
+        init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason), { once: true });
+      }));
+      canister.network = async (step, fetch) => {
+        if (step === 'send_message') await fetch('https://ic.example/', { method: 'POST' });
+      };
+      const request = outcome(adapter({ q: 'hello' }, keepAlive)).then((reason) => [reason, kept.length]);
+
+      await vi.advanceTimersByTimeAsync(DEADLINE_MS);
+      expect(await request).toEqual(['deadline', 1]);
+      await kept[0];
+      expect(canister.calls).toEqual(['clear_conversation', 'send_message', 'clear_conversation']);
+      release();
+      await expectRest(adapter);
+    });
+
+    it('refuses with its own reason when every identity is resting, and recovers', async () => {
+      canister.network = async (step) => { if (step === 'clear_conversation') throw new Error('connection lost'); };
+      const adapter = await loadAdapter();
+      for (let i = 0; i < 128; i += 1) {
+        const reasons = await Promise.all(Array.from({ length: 8 }, () => outcome(adapter({ q: 'x' }))));
+        expect(reasons).toEqual(Array(8).fill('clear_error'));
+      }
+      expect(new Set(callers()).size).toBe(1_024);
+      canister.network = () => Promise.resolve();
+
+      expect(await outcome(adapter({ q: 'x' }))).toBe('no_identity');
+      await vi.advanceTimersByTimeAsync(REST_MS);
+      expect(await outcome(adapter({ q: 'x' }))).toBe('answered');
+    });
+  });
+
   describe('deadline and queue limit', () => {
     const DEADLINE_MS = 120_000;
     const asError = (e: unknown) => e;
@@ -450,46 +660,31 @@ describe('cooIcpAdapter', () => {
       expect(failures.map((e) => (e as Error).message)).toEqual(Array(8).fill('coo-icp deadline exceeded'));
       expect(failures.map(upstreamFailureReason)).toEqual(Array(8).fill('deadline'));
 
-      // Every identity came back.
+      // Every turn came back.
       canister.network = () => Promise.resolve();
-      const { requests: later, release } = await takeAllIdentities(adapter);
+      const { requests: later, release } = await takeAllTurns(adapter);
       release();
       await expect(Promise.all(later)).resolves.toHaveLength(8);
     });
 
-    it('keeps a signal the SDK passes as well as the deadline', async () => {
-      const seen: AbortSignal[] = [];
+    it.each<[string, (signal: AbortSignal) => [string | Request, RequestInit?]]>([
+      ['passes', (signal) => ['https://ic.example/', { signal }]],
+      ['put inside a Request', (signal) => [new Request('https://ic.example/', { signal })]],
+    ])('keeps a signal the SDK %s as well as the deadline', async (_, args) => {
+      const sdk = new AbortController();
+      const aborted: boolean[] = [];
       vi.stubGlobal('fetch', async (_input: unknown, init?: RequestInit) => {
-        seen.push(init!.signal!);
+        aborted.push(init!.signal!.aborted);
+        sdk.abort();
+        aborted.push(init!.signal!.aborted);
         return new Response();
       });
-      const sdk = new AbortController();
       canister.network = async (step, fetch) => {
-        if (step === 'clear_conversation') await fetch('https://ic.example/', { signal: sdk.signal });
+        if (step === 'send_message') await fetch(...args(sdk.signal));
       };
       await (await loadAdapter())({ q: 'hello' });
 
-      expect(seen).toHaveLength(1);
-      expect(seen[0].aborted).toBe(false);
-      sdk.abort();
-      expect(seen[0].aborted).toBe(true);
-    });
-
-    it('keeps a signal the SDK put inside a Request', async () => {
-      const seen: AbortSignal[] = [];
-      vi.stubGlobal('fetch', async (_input: unknown, init?: RequestInit) => {
-        seen.push(init!.signal!);
-        return new Response();
-      });
-      const sdk = new AbortController();
-      canister.network = async (step, fetch) => {
-        if (step === 'clear_conversation') await fetch(new Request('https://ic.example/', { signal: sdk.signal }));
-      };
-      await (await loadAdapter())({ q: 'hello' });
-
-      expect(seen[0].aborted).toBe(false);
-      sdk.abort();
-      expect(seen[0].aborted).toBe(true);
+      expect(aborted).toEqual([false, true]);
     });
 
     it('still ends a call at the deadline when the SDK passes its own signal', async () => {
@@ -509,6 +704,7 @@ describe('cooIcpAdapter', () => {
     it('leaves no timer behind after a success or a failure', async () => {
       const adapter = await loadAdapter();
       await adapter({ q: 'ok' });
+      await settle();
       expect(vi.getTimerCount()).toBe(0);
 
       canister.failWith = { Busy: null };
@@ -516,9 +712,9 @@ describe('cooIcpAdapter', () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    it('hands freed identities to waiters in the order they arrived', async () => {
+    it('hands freed turns to waiters in the order they arrived', async () => {
       const adapter = await loadAdapter();
-      // One identity is freed at a time, so the order of the answers is the order of service.
+      // One turn is freed at a time, so the order of the answers is the order of service.
       const gates: Array<() => void> = [];
       canister.model = () => new Promise<void>((resolve) => { gates.push(resolve); });
       const served: string[] = [];
@@ -529,7 +725,7 @@ describe('cooIcpAdapter', () => {
       const waiters = ['w0', 'w1', 'w2'].map(start);
       await settle();
 
-      // Free one holder at a time; each freed identity must go to the oldest waiter.
+      // Free one holder at a time; each freed turn must go to the oldest waiter.
       for (let i = 0; i < 3; i += 1) {
         gates[i]();
         await settle();
@@ -541,10 +737,10 @@ describe('cooIcpAdapter', () => {
       await Promise.all([...holders, ...waiters]);
     });
 
-    it('drops a waiter whose deadline passes in the queue without giving it an identity', async () => {
+    it('drops a waiter whose deadline passes in the queue without giving it a turn', async () => {
       const adapter = await loadAdapter();
-      // These hold their identities past the deadline (their model call ignores the abort).
-      const { requests: holders, release } = await takeAllIdentities(adapter);
+      // These hold their turns past the deadline (their model call ignores the abort).
+      const { requests: holders, release } = await takeAllTurns(adapter);
       const waiter = adapter({ q: 'waiting' }).then(() => null, asError);
 
       await vi.advanceTimersByTimeAsync(DEADLINE_MS);
@@ -552,18 +748,20 @@ describe('cooIcpAdapter', () => {
       expect(upstreamFailureReason(await waiter)).toBe('queue_timeout');
       release();
       await Promise.allSettled(holders);
-      expect(canister.agentOptions).toHaveLength(8);
+      await settle();
+      // Eight questions and the clear after each; nothing for the dropped waiter.
+      expect(canister.calls.filter((call) => call === 'send_message')).toHaveLength(8);
+      expect(canister.agentOptions).toHaveLength(16);
 
-      // All eight identities are still usable: none went to the dropped waiter.
-      const { requests: later, release: releaseLater } = await takeAllIdentities(adapter);
+      // All eight turns are still usable: none went to the dropped waiter.
+      const { requests: later, release: releaseLater } = await takeAllTurns(adapter);
       releaseLater();
       await expect(Promise.all(later)).resolves.toHaveLength(8);
-      expect(canister.agentOptions).toHaveLength(16);
     });
 
     it('refuses a request at once when 32 are already waiting', async () => {
       const adapter = await loadAdapter();
-      const { requests: holders, release } = await takeAllIdentities(adapter);
+      const { requests: holders, release } = await takeAllTurns(adapter);
       const waiters = Array.from({ length: 32 }, (_, i) => adapter({ q: `w${i}` }));
 
       const refused = await adapter({ q: 'one too many' }).then(() => null, asError);
@@ -582,6 +780,7 @@ describe('cooIcpAdapter', () => {
       let finishClear!: () => void;
       const slowClear = new Promise<void>((resolve) => { finishClear = resolve; });
       canister.network = (step) => (step === 'clear_conversation' ? slowClear : Promise.resolve());
+      vi.spyOn(Math, 'random').mockReturnValue(0.99999);
       const adapter = await loadAdapter();
 
       const request = adapter({ q: 'too late' }).then(() => null, asError);
@@ -593,9 +792,10 @@ describe('cooIcpAdapter', () => {
       expect(canister.calls).toEqual(['clear_conversation']);
       expect(canister.inFlightMax).toBe(0);
 
-      // Its identity came back.
+      // Its turn came back, and its identity: the clear is known to be done and nothing was asked.
       canister.network = () => Promise.resolve();
       await expect(adapter({ q: 'next' })).resolves.toEqual({ answer: 'answer to next (context: none)' });
+      expect([...canister.entries.keys()]).toEqual([callerOf(1023)]);
     });
   });
 });

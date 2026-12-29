@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET, maxDuration } from '@/app/api/consult/route';
 import { selectedAdapter } from '@/lib/adapters';
-import { DEADLINE_MS as COO_ICP_DEADLINE_MS } from '@/lib/adapters/coo-icp';
+import { CLEANUP_DEADLINE_MS, DEADLINE_MS as COO_ICP_DEADLINE_MS } from '@/lib/adapters/coo-icp';
 import { HTTP_TIMEOUT_MS } from '@/lib/adapters/http';
 import type { Adapter } from '@/lib/adapters/types';
 import { MAX_UPSTREAM_SECONDS, resetClaims, SETTLEMENT_GRACE_SECONDS } from '@/lib/claims';
@@ -447,6 +447,12 @@ describe('authorization claims on GET /api/consult', () => {
     const slowestMs = termsReadsMs + VERIFY_TIMEOUT_MS + relayRefetchMs + UPSTREAM_DEADLINE_MS +
       SETTLE_TIMEOUT_MS + relayRefetchMs;
     expect(slowestMs).toBeLessThan(maxDuration * 1000);
+    // A call that runs into its deadline is cleared up after the 502. An abort does not shorten the SDK's wait between
+    // two polls, which grows by 1.2 each time (about 25 s after 120 s of polling, 4 s after 15 s), and the poll after
+    // it is tried four times (about 5 s).
+    const slowestCleanupMs = termsReadsMs + VERIFY_TIMEOUT_MS + relayRefetchMs + COO_ICP_DEADLINE_MS + 30_000 +
+      CLEANUP_DEADLINE_MS + 10_000;
+    expect(slowestCleanupMs).toBeLessThan(maxDuration * 1000);
     // JPYC: the slowest settle, then status checks that start within the window and stop at their own timeout.
     const slowestJpycMs = termsReadsMs + VERIFY_TIMEOUT_MS + UPSTREAM_DEADLINE_MS + SETTLE_TIMEOUT_MS +
       STATUS_POLL_WINDOW_MS + STATUS_TIMEOUT_MS;
