@@ -4,8 +4,8 @@ Status: final (Sonnet 調査 + Codex GPT-5.6 Terra xhigh 計画レビュー裁�
 Date: 2026-07-15 (seller pin 対応: 2026-09-23、§15)
 
 > **読み方 (2026-12-21 追記):** この文書は日付順の記録です。§1〜§18 の挙動の多くは、全体レビュー (2026-11-15) の
-> §19 (フェーズ B)・§20 (C1)・§21 (C2)・§22 (C2b)・§23 (C3)・§24 (D) で変わりました。そのあとの変更は §25 (ログと通知)・§26 (レート制限)。古い節の主な箇所には
-> 「(§NN で変更)」の注記を付けています。今の挙動は README と §19〜§26 を正とし、守れること・守れないことの
+> §19 (フェーズ B)・§20 (C1)・§21 (C2)・§22 (C2b)・§23 (C3)・§24 (D) で変わりました。そのあとの変更は §25 (ログと通知)・§26 (レート制限)・§27 (上流の失敗の種類)。古い節の主な箇所には
+> 「(§NN で変更)」の注記を付けています。今の挙動は README と §19〜§27 を正とし、守れること・守れないことの
 > 対応表は §24 にあります。
 
 ## 1. ゴール
@@ -43,6 +43,7 @@ instrumentation.ts        Next.js サーバー起動時の必須設定検査
 lib/adapters/types.ts     Adapter = (input: { q: string }) => Promise<unknown>
 lib/adapters/http.ts      汎用: UPSTREAM_URL に ?q= を付けて GET、JSON 中継
 lib/adapters/coo-icp.ts   @icp-sdk/core (agent) で canister の clear_conversation → send_message を update call (§18)
+lib/adapters/failure.ts   上流の失敗の種類 (ログに書いてよい言葉の一覧。§27)
 lib/adapters/index.ts     env ADAPTER による選択 (coo-icp | http)
 lib/adapters/catalog.ts   アダプタの名前ごとの設定の有無と、/openapi.json に載せる応答の schema (本体を読まない)
 app/api/consult/route.ts  GET と HEAD のハンドラ (lib/purchase.ts の consult / consultHead を呼ぶ。処理順は §5)
@@ -190,7 +191,7 @@ Codex レビュー採用分の追加ケース:
 | 13 | resource 差し替えが MY_RESOURCE_URL 基準 | リクエスト Host が異なっても resource は MY_RESOURCE_URL+query |
 
 アダプタ (`test/coo-icp.test.ts`): §18 を参照 (canister の動きを模したモデルに対して確認する)。
-http アダプタも fetch モックで: q のエンコード・非 2xx で throw・JSON 中継。
+http アダプタも fetch モックで: q のエンコード・非 2xx で throw・JSON 中継・失敗の種類 (§27)。
 
 注意: モジュールレベルの accepts キャッシュはテスト間で `resetAcceptsCache()` によりリセット。
 
@@ -199,7 +200,7 @@ http アダプタも fetch モックで: q のエンコード・非 2xx で thro
 約束のスコープは「**質問・回答・支払いデータをこのゲートウェイのアプリケーションログに残さない**」:
 設定不足・出品取得失敗・pin/決済条件の不一致は固定の理由だけを `console.error` に記録する
 (§20〜§25 で、予約・verify・上流・settle・状態の問い合わせの結果も、固定の理由と rail・HTTP の状態・OpenPay の短い理由の
-コードだけで記録するようにした)。
+コードだけで記録するようにした。§27 で、上流の失敗の種類も固定の言葉で書くようにした)。
 ログに q・回答・支払い内容・ウォレットアドレス・リソース URL を含めない (応答は別: 402 の `accepts` には `MY_RESOURCE_URL` に
 要求のクエリを付けた URL と出品者の受取アドレスが入り、502 settlement_pending の領収ヘッダーには、OpenPay の本文が JSON の
 オブジェクトとして読めたときだけそれが入る。はじめは「エラーレスポンスにも含めない」と
@@ -1159,7 +1160,7 @@ HTTP の状態だけ。q・回答・支払いのヘッダー・ウォレット�
 | 行 | いつ |
 |---|---|
 | `verify unavailable (jpyc, HTTP 503)` / `(…, no response)` | verify の判定が得られなかった |
-| `upstream failed, not charged (jpyc)` | 上流が失敗した (settle していない) |
+| `upstream failed, not charged (jpyc, conflict)` | 上流が失敗した (settle していない)。2 つ目は失敗の種類 (§27 で追加) |
 | `settle pending, content not delivered (jpyc, HTTP 202)` | settle が 202 |
 | `settle outcome unknown, content not delivered (base, no response)` | settle の結果が分からない |
 | `payment terms unavailable (unexpected error)` | 決済条件を読むところで、sellerPins が理由を記録していない例外 |
@@ -1769,7 +1770,7 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 | 上流を直接呼ばれる (http の上流も、既定の coo-icp canister も) | 守れない (上流の側で制限する。WAF では防げない) | — | §18・§24 |
 | 上流がただで動く | 守れない (Vercel WAF で 1 つの IP からの回数だけ抑える。リポジトリの外の設定) | — | §21・§26 |
 | 払えない売り物に署名させない | 設定の欠けは守れる・長すぎる q は署名のあと送る前に断る | lib/adapters/catalog.ts・lib/purchase.ts | §23 |
-| 質問・回答・支払いデータを記録しない | このアプリの記録では守れる | lib/ 全体 (記録は固定の言葉と rail・HTTP の状態・OpenPay の短い理由のコードだけ) | §9・§20・§25 |
+| 質問・回答・支払いデータを記録しない | このアプリの記録では守れる | lib/ 全体 (記録は固定の言葉と rail・HTTP の状態・上流の失敗の種類・OpenPay の短い理由のコードだけ) | §9・§20・§25・§27 |
 | Arc の 1 件ずつの入金 | 確かめられない | — | §17・§22 |
 | テストネットの条件 | 本番でも通る | lib/sellerPins.ts の表 | §23 |
 | `X-Powered-By`・`nosniff` | 守りとして数えない | next.config.ts | §24 |
@@ -1916,3 +1917,33 @@ JPYC の settle の終わりまで最長およそ 230 秒 (読み取り 5 + 5 �
 - 最終監査 (Fable 5.2 High): merge してよい。P0〜P2 なし。本番のルールが上のとおりで下書きが残っていないこと、パスを変えて
   ルールを避ける道が見つからないことを確かめた。P3 3 件 (429 のあと 402 になっても前の決済を確かめてから払い直す・429 は
   5xx の通知で拾えない・2 種類のヘッダーが回数を共有するか) を、最後の 1 件は実測して入れた。
+
+## 27. 上流の失敗の種類をログに残す (2026-12-29)
+
+### きっかけ
+
+上流が失敗して `502 upstream_error` (未課金) を返したとき、ログには `upstream failed, not charged (<rail>)` しか残らず、
+canister が断ったのか、モデルが失敗したのか、通信が切れたのかを、あとから見分けられなかった。§18 に「残る制限」と書いた
+インスタンスをまたいだ identity の衝突も、ほかの失敗と区別できなかった。
+
+### 決めたこと
+
+1. アダプタは、種類の分かる失敗を `UpstreamFailure` (lib/adapters/failure.ts) で throw する。`lib/purchase.ts` は
+   `upstream failed, not charged (<rail>, <種類>)` と書く。種類の一覧と意味は README の「応答の一覧」にある。
+2. **書いてよいのは閉じた一覧の言葉と、`http` アダプタの `http_<3 桁の状態>` だけ。** 例外の文面・`name`・SDK の `code` からは
+   作らない。JSON の読み取りの例外には本文の断片が、SDK の例外には遠隔の文が入りうる。一覧にない値は、種類の分からない例外と
+   同じく `error` と書く。判定は class ではなく値で行う (どこで作られた例外でも、一覧にない文字列は通らない)。種類を読むところで
+   例外が起きても `error` とし、502 を返す。
+3. canister の `Busy` は、同じ identity の要求が動いているときと、canister 全体の上限のときの両方で返る (coo-icp の chat.rs)。
+   応答からは区別できないので、`busy` のまま書く。`conflict` と `cleared` も事象の名前で、原因が identity の衝突だと言い切るものではない。
+   このインスタンスの待ち行列があふれたときは `queue_full` で、`busy` とは分ける。
+4. 買い手への応答 (502 と `upstream_error`)・予約の扱い・上流を呼ぶ順番は変えていない。golden の差は、この 1 行の文面だけ (11 場面)。
+
+### レビューの経過
+
+- 計画レビュー (Fable 5.2 High・2 回): 書いてよい言葉を閉じた一覧にすること、待ち行列のあふれと canister の `Busy` を分けることなどを入れた。
+- コードレビュー (Codex gpt-6.3-astra xHigh・読むだけ): Critical なし。Important 2 件 (種類を読むところで例外が起きると 502 を
+  返せない・失敗を return に変えてもテストが通る) と Nit 4 件を直した。
+- 修正差分の確認 (Codex): Nit 4 件だけ。直した。
+- 最終監査 (Fable 5.2 High): merge してよい。Critical・Important なし。Nit 3 件 (送れない URL も `network` になる・状態の範囲の
+  テスト・文書の直し残し) を直した。

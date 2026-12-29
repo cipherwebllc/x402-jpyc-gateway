@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { IDL } from '@icp-sdk/core/candid';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { upstreamFailureReason } from '@/lib/adapters/failure';
+
 // The SDK's transport is replaced by a model of coo-icp 0.7.0 (one conversation per caller,
 // revisions, Busy / Conflict / Cleared), so the tests exercise what the canister would answer
 // rather than the order of mock calls. Candid (IDL) stays real.
@@ -159,6 +161,7 @@ describe('cooIcpAdapter', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
@@ -211,19 +214,37 @@ describe('cooIcpAdapter', () => {
   });
 
   it.each([
-    [{ Invalid: 'remote text with details' }, 'Invalid'],
-    [{ Failed: 'the model said something' }, 'Failed'],
-    [{ Busy: null }, 'Busy'],
-    [{ Cleared: null }, 'Cleared'],
-    [{ InProgress: null }, 'InProgress'],
-    [{ Conflict: null }, 'Conflict'],
-  ])('throws on %o with only the variant name', async (error, label) => {
+    [{ Invalid: 'remote text with details' }, 'Invalid', 'invalid'],
+    [{ Failed: 'the model said something' }, 'Failed', 'failed'],
+    [{ Busy: null }, 'Busy', 'busy'],
+    [{ Cleared: null }, 'Cleared', 'cleared'],
+    [{ InProgress: null }, 'InProgress', 'in_progress'],
+    [{ Conflict: null }, 'Conflict', 'conflict'],
+  ])('throws on %o with only the variant name', async (error, label, reason) => {
     canister.failWith = error;
     const adapter = await loadAdapter();
 
-    const failure = await adapter({ q: 'hello' }).catch((e: Error) => e);
+    const failure = await adapter({ q: 'hello' }).then(() => null, (e: unknown) => e);
     expect(failure).toBeInstanceOf(Error);
     expect((failure as Error).message).toBe(`coo-icp send_message returned ${label}`);
+    expect(upstreamFailureReason(failure)).toBe(reason);
+  });
+
+  it.each([
+    ['create', 'agent_error'],
+    ['clear_conversation', 'clear_error'],
+    ['send_message', 'send_error'],
+  ])('says which call failed when %s throws, without the SDK\'s text', async (failing, reason) => {
+    canister.network = async (step) => {
+      if (step === failing) throw Object.assign(new Error('remote text with details'), { code: 'remote code' });
+    };
+    const adapter = await loadAdapter();
+
+    const failure = await adapter({ q: 'hello' }).then(() => null, (e: unknown) => e);
+    expect(upstreamFailureReason(failure)).toBe(reason);
+    expect((failure as Error).message).toBe(`coo-icp ${reason}`);
+    expect(JSON.stringify([failure, String((failure as Error).stack), String((failure as Error).cause)]))
+      .not.toContain('remote');
   });
 
   it('derives its callers from the seed alone, the first being sha256(seed)', async () => {
@@ -427,6 +448,7 @@ describe('cooIcpAdapter', () => {
       await vi.advanceTimersByTimeAsync(1);
       const failures = await Promise.all(requests);
       expect(failures.map((e) => (e as Error).message)).toEqual(Array(8).fill('coo-icp deadline exceeded'));
+      expect(failures.map(upstreamFailureReason)).toEqual(Array(8).fill('deadline'));
 
       // Every identity came back.
       canister.network = () => Promise.resolve();
@@ -527,6 +549,7 @@ describe('cooIcpAdapter', () => {
 
       await vi.advanceTimersByTimeAsync(DEADLINE_MS);
       expect(((await waiter) as Error).message).toBe('coo-icp deadline exceeded');
+      expect(upstreamFailureReason(await waiter)).toBe('queue_timeout');
       release();
       await Promise.allSettled(holders);
       expect(canister.agentOptions).toHaveLength(8);
@@ -543,7 +566,10 @@ describe('cooIcpAdapter', () => {
       const { requests: holders, release } = await takeAllIdentities(adapter);
       const waiters = Array.from({ length: 32 }, (_, i) => adapter({ q: `w${i}` }));
 
-      await expect(adapter({ q: 'one too many' })).rejects.toThrow('coo-icp is busy');
+      const refused = await adapter({ q: 'one too many' }).then(() => null, asError);
+      expect((refused as Error).message).toBe('coo-icp is busy');
+      // Not the canister's own `busy`.
+      expect(upstreamFailureReason(refused)).toBe('queue_full');
       expect(canister.agentOptions).toHaveLength(8);
 
       release();
@@ -563,6 +589,7 @@ describe('cooIcpAdapter', () => {
       finishClear();
 
       expect(((await request) as Error).message).toBe('coo-icp deadline exceeded');
+      expect(upstreamFailureReason(await request)).toBe('deadline');
       expect(canister.calls).toEqual(['clear_conversation']);
       expect(canister.inFlightMax).toBe(0);
 

@@ -292,13 +292,20 @@ describe('OpenPay calls', () => {
       ['relay settle', { success: false, errorReason: 'pending', transaction: secretRemote }, 202,
         { 'PAYMENT-SIGNATURE': paymentSignatureFor(v2Accept, 0x2004) }],
       [null, null, 0, { 'X-PAYMENT': jpycPaymentHeader(5) }],
+      [null, null, 0, { 'X-PAYMENT': jpycPaymentHeader(6) }],
+      [null, null, 0, { 'X-PAYMENT': jpycPaymentHeader(7) }],
+    ];
+    const upstreamErrors = [
+      new Error(`${secretRemote} ${secretQ}`),
+      Object.assign(new Error(secretRemote), { name: secretRemote, code: secretRemote, upstreamFailure: secretRemote }),
+      Object.assign(new Error(secretRemote), { upstreamFailure: 'conflict' }),
     ];
     const normal = fetchMock.getMockImplementation()!;
     adapter.mockResolvedValue({ answer: secretAnswer });
     for (const [endpoint, body, status, headers] of requests) {
       fetchMock.mockImplementation(normal);
       if (endpoint) answerWith(endpoint, body, status);
-      else adapter.mockRejectedValue(new Error(`${secretRemote} ${secretQ}`));
+      else adapter.mockRejectedValue(upstreamErrors.shift());
       await GET(new Request(url(secretQ), { headers }));
     }
 
@@ -308,7 +315,9 @@ describe('OpenPay calls', () => {
       '[openpay-x402] verify unavailable (base, HTTP 500)',
       '[openpay-x402] settle outcome unknown, content not delivered (jpyc, HTTP 502)',
       '[openpay-x402] settle pending, content not delivered (base, HTTP 202)',
-      '[openpay-x402] upstream failed, not charged (jpyc)',
+      '[openpay-x402] upstream failed, not charged (jpyc, error)',
+      '[openpay-x402] upstream failed, not charged (jpyc, error)',
+      '[openpay-x402] upstream failed, not charged (jpyc, conflict)',
     ]);
     for (const secret of [secretQ, secretRemote, secretAnswer, paymentHeader, BASE_V2['PAYMENT-SIGNATURE'], merchant]) {
       expect(lines.join('\n')).not.toContain(secret);

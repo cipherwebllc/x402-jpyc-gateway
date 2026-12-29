@@ -4,6 +4,7 @@ import { Actor, HttpAgent, type ActorMethod } from '@icp-sdk/core/agent';
 import { IDL } from '@icp-sdk/core/candid';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 
+import { UpstreamFailure } from './failure';
 import type { Adapter } from './types';
 
 // coo-icp 0.7.0 の Candid (mainnet の candid:service で確認 2026-11-15)。0.7.0 で `chat` は削除された:
@@ -18,6 +19,16 @@ type ChatError =
   | { InProgress: null }
   | { Conflict: null };
 type SendResult = { Ok: { reply: string; revision: bigint } } | { Err: ChatError };
+
+// Err の種類とログに書く言葉。variant の名前をそのまま写さず、ここにあるものだけを使う。
+const REFUSALS = {
+  Invalid: 'invalid',
+  Failed: 'failed',
+  Busy: 'busy',
+  Cleared: 'cleared',
+  InProgress: 'in_progress',
+  Conflict: 'conflict',
+} as const;
 
 type CooActor = {
   send_message: ActorMethod<[string, bigint, string], SendResult>;
@@ -65,7 +76,9 @@ function acquireSlot(signal: AbortSignal): Promise<number> {
     const index = Math.floor(Math.random() * freeSlots.length);
     return Promise.resolve(freeSlots.splice(index, 1)[0]);
   }
-  if (waiting.length >= MAX_WAITING) return Promise.reject(new Error('coo-icp is busy'));
+  if (waiting.length >= MAX_WAITING) {
+    return Promise.reject(new UpstreamFailure('queue_full', 'coo-icp is busy'));
+  }
   return new Promise((resolve, reject) => {
     waiting.push(resolve);
     // 期限が来た待ち手は列から外す。外した待ち手に slot を渡すと、誰も返さずに失われる。
@@ -73,7 +86,7 @@ function acquireSlot(signal: AbortSignal): Promise<number> {
     signal.addEventListener('abort', () => {
       const index = waiting.indexOf(resolve);
       if (index >= 0) waiting.splice(index, 1);
-      reject(new Error(DEADLINE_EXCEEDED));
+      reject(new UpstreamFailure('queue_timeout', DEADLINE_EXCEEDED));
     }, { once: true });
   });
 }
@@ -96,7 +109,7 @@ async function withDeadline<T>(run: (signal: AbortSignal) => Promise<T>): Promis
 }
 
 function throwIfExpired(signal: AbortSignal): void {
-  if (signal.aborted) throw new Error(DEADLINE_EXCEEDED);
+  if (signal.aborted) throw new UpstreamFailure('deadline', DEADLINE_EXCEEDED);
 }
 
 // slot 0 は以前の版と同じ principal (sha256(seed))。
@@ -114,6 +127,8 @@ export const cooIcpAdapter: Adapter = async ({ q }) => {
 
   return withDeadline(async (signal) => {
     const slot = await acquireSlot(signal);
+    // いま呼んでいる SDK の段階。SDK の例外は文面に遠隔の本文を含みうるので、段階の名前だけを残す。
+    let step: 'agent_error' | 'clear_error' | 'send_error' = 'agent_error';
     try {
       throwIfExpired(signal);
       const agent = await HttpAgent.create({
@@ -133,19 +148,22 @@ export const cooIcpAdapter: Adapter = async ({ q }) => {
       // 1 支払い = 独立した 1 問 1 答: 会話を空にし、その revision の続きとしてだけ送る。
       // 別のインスタンスが同じ slot を先に動かしていれば canister が Conflict / Busy / Cleared で
       // 断るので、他の買い手の質問が文脈に混ざることはない。
+      step = 'clear_error';
       const revision = await actor.clear_conversation();
       // 期限を過ぎてから clear が返っても、もう送らない (502 になる要求で生成を始めない)。
       throwIfExpired(signal);
+      step = 'send_error';
       const result = await actor.send_message(randomUUID(), revision, q);
       // Err は上流失敗として throw → route が settle せず 502 (未課金)。理由の本文は載せない。
       if (!('Ok' in result)) {
-        throw new Error(`coo-icp send_message returned ${Object.keys(result.Err)[0]}`);
+        const kind = Object.keys(result.Err)[0] as keyof typeof REFUSALS;
+        throw new UpstreamFailure(REFUSALS[kind], `coo-icp send_message returned ${kind}`);
       }
       return { answer: result.Ok.reply };
     } catch (error) {
       // 期限で打ち切った失敗は、SDK の文面ではなく固定の文言にする。
       throwIfExpired(signal);
-      throw error;
+      throw error instanceof UpstreamFailure ? error : new UpstreamFailure(step, `coo-icp ${step}`);
     } finally {
       releaseSlot(slot);
     }

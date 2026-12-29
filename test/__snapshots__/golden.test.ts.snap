@@ -4503,7 +4503,7 @@ exports[`4. JPYC purchase, USDC base > adapter rejects 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (jpyc)",
+      "[openpay-x402] upstream failed, not charged (jpyc, error)",
     ],
   ],
   "fetches": [
@@ -4948,7 +4948,7 @@ exports[`4. JPYC purchase, USDC off > adapter rejects 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (jpyc)",
+      "[openpay-x402] upstream failed, not charged (jpyc, error)",
     ],
   ],
   "fetches": [
@@ -5028,7 +5028,7 @@ exports[`4. JPYC purchase, USDC off > adapter returns a BigInt 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (jpyc)",
+      "[openpay-x402] upstream failed, not charged (jpyc, not_serializable)",
     ],
   ],
   "fetches": [
@@ -5201,7 +5201,7 @@ exports[`4. JPYC purchase, USDC off > adapter returns undefined 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (jpyc)",
+      "[openpay-x402] upstream failed, not charged (jpyc, not_serializable)",
     ],
   ],
   "fetches": [
@@ -5461,7 +5461,7 @@ exports[`4. JPYC purchase, USDC off > selectedAdapter throws 1`] = `
   "adapterCalls": [],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (jpyc)",
+      "[openpay-x402] upstream failed, not charged (jpyc, error)",
     ],
   ],
   "fetches": [
@@ -6483,7 +6483,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > adapter rejects 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (arc)",
+      "[openpay-x402] upstream failed, not charged (arc, error)",
     ],
   ],
   "fetches": [
@@ -6565,7 +6565,7 @@ exports[`5. USDC purchase, Arc v2 (PAYMENT-SIGNATURE) > adapter returns undefine
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (arc)",
+      "[openpay-x402] upstream failed, not charged (arc, not_serializable)",
     ],
   ],
   "fetches": [
@@ -8085,7 +8085,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > adapter rejects 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (base)",
+      "[openpay-x402] upstream failed, not charged (base, error)",
     ],
   ],
   "fetches": [
@@ -8167,7 +8167,7 @@ exports[`5. USDC purchase, Base v1 (X-PAYMENT on base) > adapter returns undefin
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (base)",
+      "[openpay-x402] upstream failed, not charged (base, not_serializable)",
     ],
   ],
   "fetches": [
@@ -9683,7 +9683,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > adapter rejects 1`] = `
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (base)",
+      "[openpay-x402] upstream failed, not charged (base, error)",
     ],
   ],
   "fetches": [
@@ -9765,7 +9765,7 @@ exports[`5. USDC purchase, Base v2 (PAYMENT-SIGNATURE) > adapter returns undefin
   ],
   "consoleErrors": [
     [
-      "[openpay-x402] upstream failed, not charged (base)",
+      "[openpay-x402] upstream failed, not charged (base, not_serializable)",
     ],
   ],
   "fetches": [
